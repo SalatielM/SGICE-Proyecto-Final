@@ -87,10 +87,10 @@ public partial class FrmPrincipal : Form
 
     #region Apertura de Instancia Única para Formularios Hijos
 
-    /// <summary>
+    
     /// Abre un formulario hijo incrustado en el panel contenedor central garantizando una única instancia.
     /// Si el formulario ya está abierto, lo muestra y lo enfoca.
-    /// </summary>
+    
     /// <typeparam name="T">Tipo del formulario derivado de Form.</typeparam>
     /// <returns>La instancia única del formulario.</returns>
     public T AbrirFormulario<T>() where T : Form, new()
@@ -112,9 +112,9 @@ public partial class FrmPrincipal : Form
         return formulario;
     }
 
-    /// <summary>
+    
     /// Abre un formulario hijo incrustado en el panel contenedor central a partir de su tipo garantizando una única instancia.
-    /// </summary>
+    
     /// <param name="tipoFormulario">Tipo del formulario a instanciar.</param>
     /// <returns>La instancia del formulario.</returns>
     public Form AbrirFormulario(Type tipoFormulario)
@@ -164,9 +164,9 @@ public partial class FrmPrincipal : Form
 
     #region Métodos para Barra de Progreso y Estado
 
-    /// <summary>
+    
     /// Activa e inicializa la barra de progreso en el StatusStrip.
-    /// </summary>
+    
     public void IniciarProgreso(string? mensaje = "Procesando...")
     {
         statusProgressBar.Value = 0;
@@ -174,9 +174,9 @@ public partial class FrmPrincipal : Form
         lblStatusEstado.Text = mensaje;
     }
 
-    /// <summary>
+    
     /// Actualiza el valor de la barra de progreso y el mensaje del StatusStrip.
-    /// </summary>
+    
     public void ActualizarProgreso(int valor, string? mensaje = null)
     {
         if (valor < statusProgressBar.Minimum) valor = statusProgressBar.Minimum;
@@ -191,9 +191,9 @@ public partial class FrmPrincipal : Form
         }
     }
 
-    /// <summary>
+    
     /// Finaliza y oculta la barra de progreso.
-    /// </summary>
+    
     public void FinalizarProgreso(string? mensaje = "Sistema Listo")
     {
         statusProgressBar.Value = 0;
@@ -253,11 +253,11 @@ public partial class FrmPrincipal : Form
     private void ItemEntradaActivos_Click(object? sender, EventArgs e) => AbrirFormulario<FrmEntradas>();
     private void ItemActivosFisicos_Click(object? sender, EventArgs e) => AbrirFormulario<FrmEntradas>();
     private void ItemTraslados_Click(object? sender, EventArgs e) => AbrirFormulario<FrmTraslados>();
-    private void ItemPrestamos_Click(object? sender, EventArgs e) => AbrirReporte(TipoReporte.Prestamos);
-    private void ItemDevoluciones_Click(object? sender, EventArgs e) => AbrirReporte(TipoReporte.Devoluciones);
-    private void ItemSolicitudesMantenimiento_Click(object? sender, EventArgs e) => AbrirReporte(TipoReporte.SolicitudMantenimiento);
-    private void ItemMantenimientos_Click(object? sender, EventArgs e) => AbrirReporte(TipoReporte.Mantenimientos);
-    private void ItemSalidasBajas_Click(object? sender, EventArgs e) => AbrirReporte(TipoReporte.Salidas);
+    private void ItemPrestamos_Click(object? sender, EventArgs e) => AbrirFormulario<FrmPrestamos>();
+    private void ItemDevoluciones_Click(object? sender, EventArgs e) => AbrirFormulario<FrmDevoluciones>();
+    private void ItemSolicitudesMantenimiento_Click(object? sender, EventArgs e) => AbrirFormulario<FrmSolicitudesMantenimiento>();
+    private void ItemMantenimientos_Click(object? sender, EventArgs e) => AbrirFormulario<FrmMantenimientos>();
+    private void ItemSalidasBajas_Click(object? sender, EventArgs e) => AbrirFormulario<FrmSalidas>();
 
     // --- Reportes ---
     private void ItemRepInventarioGeneral_Click(object? sender, EventArgs e) => AbrirReporte(TipoReporte.ActivosFisicos);

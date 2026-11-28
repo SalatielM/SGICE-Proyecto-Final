@@ -3,9 +3,9 @@ using SGICE.Entidades.Enums;
 
 namespace SGICE.Entidades;
 
-/// <summary>
+
 /// Detalle individual de un activo físico descargado o retirado en una salida.
-/// </summary>
+
 public class DetalleSalida : EntidadBase
 {
     [NotMapped]

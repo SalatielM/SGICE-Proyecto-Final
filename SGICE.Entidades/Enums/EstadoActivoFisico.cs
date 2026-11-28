@@ -1,8 +1,8 @@
 namespace SGICE.Entidades.Enums;
 
-/// <summary>
+
 /// Estados posibles para un activo físico en el inventario.
-/// </summary>
+
 public enum EstadoActivoFisico
 {
     Disponible = 3,

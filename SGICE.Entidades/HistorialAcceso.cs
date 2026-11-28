@@ -2,9 +2,9 @@ using System.ComponentModel.DataAnnotations.Schema;
 
 namespace SGICE.Entidades;
 
-/// <summary>
+
 /// Registro de auditoría de inicio y cierre de sesión de usuarios.
-/// </summary>
+
 public class HistorialAcceso : EntidadBase
 {
     [NotMapped]

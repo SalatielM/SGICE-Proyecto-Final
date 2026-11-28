@@ -2,9 +2,9 @@ using System.ComponentModel.DataAnnotations.Schema;
 
 namespace SGICE.Entidades;
 
-/// <summary>
+
 /// Miembro del personal del centro educativo (docente, técnico o administrativo).
-/// </summary>
+
 public class Personal : EntidadBase
 {
     [NotMapped]

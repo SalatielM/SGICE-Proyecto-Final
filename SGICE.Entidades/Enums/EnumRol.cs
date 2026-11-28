@@ -1,8 +1,8 @@
 namespace SGICE.Entidades.Enums;
 
-/// <summary>
+
 /// Roles de usuario dentro del sistema SGICE.
-/// </summary>
+
 public enum EnumRol
 {
     Administrador = 1,

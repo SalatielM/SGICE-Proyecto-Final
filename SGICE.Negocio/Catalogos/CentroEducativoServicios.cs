@@ -9,9 +9,9 @@ using SGICE.Negocio.Validaciones;
 
 namespace SGICE.Negocio.Catalogos;
 
-/// <summary>
+
 /// Gestiona la información institucional y sede del centro educativo.
-/// </summary>
+
 public class CentroEducativoServicios
 {
     private readonly AuditoriaServicios _auditoria = new();

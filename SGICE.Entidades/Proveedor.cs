@@ -2,9 +2,9 @@ using System.ComponentModel.DataAnnotations.Schema;
 
 namespace SGICE.Entidades;
 
-/// <summary>
+
 /// Proveedor que suministra bienes o activos físicos al centro educativo.
-/// </summary>
+
 public class Proveedor : EntidadBase
 {
     [NotMapped]

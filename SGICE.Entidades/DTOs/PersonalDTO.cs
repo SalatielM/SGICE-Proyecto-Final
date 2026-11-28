@@ -1,8 +1,8 @@
 namespace SGICE.Entidades.DTOs;
 
-/// <summary>
+
 /// DTO para miembros del personal.
-/// </summary>
+
 public class PersonalDTO
 {
     public int IdPersonal { get; set; }

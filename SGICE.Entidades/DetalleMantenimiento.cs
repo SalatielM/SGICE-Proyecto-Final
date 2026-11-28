@@ -2,9 +2,9 @@ using System.ComponentModel.DataAnnotations.Schema;
 
 namespace SGICE.Entidades;
 
-/// <summary>
+
 /// Resultado y solución aplicada a un activo intervenido en mantenimiento.
-/// </summary>
+
 public class DetalleMantenimiento : EntidadBase
 {
     [NotMapped]

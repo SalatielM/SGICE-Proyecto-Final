@@ -2,9 +2,9 @@ using SGICE.Entidades.Enums;
 
 namespace SGICE.Entidades.DTOs;
 
-/// <summary>
+
 /// DTO para renglón individual de salida o descargo.
-/// </summary>
+
 public class DetalleSalidaDTO
 {
     public int IdDetalleSalida { get; set; }

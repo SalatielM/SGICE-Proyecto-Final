@@ -1,8 +1,8 @@
 namespace SGICE.Entidades.DTOs;
 
-/// <summary>
+
 /// DTO para el detalle cuantitativo de activos en una entrada.
-/// </summary>
+
 public class DetalleEntradaDTO
 {
     public int ActivoId { get; set; }

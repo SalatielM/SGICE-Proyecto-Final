@@ -12,21 +12,21 @@ using SGICE.Negocio.Validaciones;
 
 namespace SGICE.Negocio.Operaciones;
 
-/// <summary>
+
 /// Gestiona la lógica de traslados físicos de bienes institucionales entre diferentes ubicaciones del centro educativo.
-/// </summary>
+
 public class TrasladoServicios
 {
-    /// <summary>
+    
     /// Inicializa una nueva instancia de la clase <see cref="TrasladoServicios"/>.
-    /// </summary>
+    
     public TrasladoServicios()
     {
     }
 
-    /// <summary>
+    
     /// Valida un detalle individual de traslado verificando identificadores positivos y que origen y destino difieran.
-    /// </summary>
+    
     /// <param name="detalle">Detalle del traslado a validar.</param>
     public void ValidarDetalle(DetalleTrasladoDTO detalle)
     {
@@ -42,17 +42,17 @@ public class TrasladoServicios
         }
     }
 
-    /// <summary>
+    
     /// Verifica si un activo físico ya fue agregado a la lista de traslados en memoria.
-    /// </summary>
+    
     private bool ExisteActivo(List<DetalleTrasladoDTO> detalle, int activoFisicoId)
     {
         return detalle.Any(d => d.ActivoFisicoId == activoFisicoId);
     }
 
-    /// <summary>
+    
     /// Obtiene un detalle de la lista en memoria según el activo físico.
-    /// </summary>
+    
     private DetalleTrasladoDTO ObtenerDetalle(List<DetalleTrasladoDTO> detalle, int activoFisicoId)
     {
         var activo = detalle.FirstOrDefault(d => d.ActivoFisicoId == activoFisicoId);
@@ -63,9 +63,9 @@ public class TrasladoServicios
         return activo;
     }
 
-    /// <summary>
+    
     /// Agrega un activo físico a la lista de detalles de traslado previa validación de estado.
-    /// </summary>
+    
     /// <param name="detalle">Lista de detalles de traslado.</param>
     /// <param name="activo">Detalle a incorporar.</param>
     public void AgregarDetalle(List<DetalleTrasladoDTO> detalle, DetalleTrasladoDTO activo)
@@ -100,9 +100,9 @@ public class TrasladoServicios
         detalle.Add(activo);
     }
 
-    /// <summary>
+    
     /// Edita la ubicación de destino para un ítem de la lista de traslados.
-    /// </summary>
+    
     /// <param name="detalle">Lista de detalles.</param>
     /// <param name="activoFisicoId">Identificador del activo.</param>
     /// <param name="nuevaUbicacion">Nueva ubicación asignada.</param>
@@ -123,9 +123,9 @@ public class TrasladoServicios
         activo.UbicacionFinalId = nuevaUbicacion;
     }
 
-    /// <summary>
+    
     /// Valida los datos obligatorios del documento maestro de traslado.
-    /// </summary>
+    
     private void ValidarTraslado(Traslado traslado, List<DetalleTrasladoDTO> detalle)
     {
         if (traslado == null)
@@ -149,9 +149,9 @@ public class TrasladoServicios
         traslado.NoDocAutorizacion = traslado.NoDocAutorizacion.Trim();
     }
 
-    /// <summary>
+    
     /// Registra formalmente el traslado atómico de activos físicos entre ubicaciones mediante transacción explícita.
-    /// </summary>
+    
     /// <param name="traslado">Entidad maestra <see cref="Traslado"/>.</param>
     /// <param name="detalle">Lista de detalles con activos y sus ubicaciones finales.</param>
     public void RegistrarTraslado(Traslado traslado, List<DetalleTrasladoDTO> detalle)
@@ -166,7 +166,15 @@ public class TrasladoServicios
         try
         {
             ValidarTraslado(traslado, detalle);
+
+            string noDoc = traslado.NoDocAutorizacion.ToLower();
+            if (ctx.Traslado.Any(t => t.NoDocAutorizacion.ToLower() == noDoc))
+            {
+                throw new ReglaNegocioExcepcion($"Ya existe un traslado registrado con el número de documento '{traslado.NoDocAutorizacion}'.");
+            }
+
             traslado.FechaTraslado = DateTime.Now;
+            traslado.FechaRegistro = traslado.FechaTraslado;
             traslado.UsuarioRegistroId = SesionActual.Usuario?.Id ?? 1;
 
             var repoTraslado = new RepositorioGenerico<Traslado>(ctx);
@@ -175,7 +183,6 @@ public class TrasladoServicios
             var ubicacionServicios = new UbicacionServicios();
 
             repoTraslado.Agregar(traslado);
-            ctx.SaveChanges();
 
             foreach (var item in detalle)
             {
@@ -210,12 +217,10 @@ public class TrasladoServicios
                 repoActivoFisico.Actualizar(activo);
             }
 
-            ctx.SaveChanges();
-
             string valoresNuevos = $"FechaTraslado: {traslado.FechaTraslado}, AutorizadoPor: {traslado.AutorizadoPorId}, DocAutorizacion: {traslado.DocAutorizacion}, NoDoc: {traslado.NoDocAutorizacion}";
 
             var auditoriaServicios = new AuditoriaServicios();
-            auditoriaServicios.Registrar("Traslado", traslado.Id, TipoAccionAuditoria.Crear, string.Empty, valoresNuevos);
+            auditoriaServicios.Registrar(ctx, "Traslado", traslado.Id, TipoAccionAuditoria.Crear, string.Empty, valoresNuevos);
 
             transaccion.Commit();
         }
@@ -227,13 +232,13 @@ public class TrasladoServicios
         catch (Exception ex)
         {
             transaccion.Rollback();
-            throw new ReglaNegocioExcepcion("Error al registrar el traslado de activos.", ex);
+            throw new ReglaNegocioExcepcion(ExcepcionHelper.FormatearError("Error al registrar el traslado de activos.", ex), ex);
         }
     }
 
-    /// <summary>
+    
     /// Crea un objeto de detalle de traslado a partir de una etiqueta QR de activo físico.
-    /// </summary>
+    
     /// <param name="codigo">Código de etiqueta QR.</param>
     /// <returns>Detalle listo para agregarse al traslado.</returns>
     public DetalleTrasladoDTO CrearDetalleDesdeActivo(string codigo)
@@ -261,9 +266,9 @@ public class TrasladoServicios
         };
     }
 
-    /// <summary>
+    
     /// Obtiene las posibles ubicaciones activas disponibles como destino del traslado.
-    /// </summary>
+    
     /// <returns>Lista de <see cref="Ubicacion"/>.</returns>
     public List<Ubicacion> ObtenerUbicacionesDestino()
     {
@@ -274,9 +279,9 @@ public class TrasladoServicios
             .ToList();
     }
 
-    /// <summary>
+    
     /// Remueve un activo físico de la lista de detalles de traslado en memoria.
-    /// </summary>
+    
     /// <param name="detalle">Lista de detalles.</param>
     /// <param name="activoFisicoId">Identificador del activo a retirar.</param>
     public void EliminarDetalle(List<DetalleTrasladoDTO> detalle, int activoFisicoId)

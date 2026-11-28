@@ -2,7 +2,7 @@ using System.ComponentModel.DataAnnotations.Schema;
 
 namespace SGICE.Entidades;
 
-/// <summary>
+
 /// Renglón específico de un activo reportado en una solicitud de mantenimiento.
 /// </summary>
 public class DetalleSolicitudMantenimiento : EntidadBase

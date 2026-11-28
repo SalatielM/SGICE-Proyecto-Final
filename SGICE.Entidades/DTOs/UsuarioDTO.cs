@@ -1,8 +1,8 @@
 namespace SGICE.Entidades.DTOs;
 
-/// <summary>
+
 /// DTO para cuentas de usuario.
-/// </summary>
+
 public class UsuarioDTO
 {
     public int IdUsuario { get; set; }

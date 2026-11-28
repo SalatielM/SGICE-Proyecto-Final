@@ -2,9 +2,9 @@ using System.ComponentModel.DataAnnotations.Schema;
 
 namespace SGICE.Entidades;
 
-/// <summary>
+
 /// Proceso de retorno o devolución de activos previamente prestados.
-/// </summary>
+
 public class Devolucion : EntidadBase
 {
     [NotMapped]

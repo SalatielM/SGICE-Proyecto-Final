@@ -11,21 +11,21 @@ using SGICE.Negocio.Validaciones;
 
 namespace SGICE.Negocio.Operaciones;
 
-/// <summary>
+
 /// Gestiona la lógica de negocio, validaciones y préstamos temporales de bienes institucionales.
-/// </summary>
+
 public class PrestamoServicios
 {
-    /// <summary>
+    
     /// Inicializa una nueva instancia de la clase <see cref="PrestamoServicios"/>.
-    /// </summary>
+    
     public PrestamoServicios()
     {
     }
 
-    /// <summary>
+    
     /// Obtiene un préstamo por su identificador primario.
-    /// </summary>
+    
     /// <param name="idPrestamo">Identificador del préstamo.</param>
     /// <returns>Entidad <see cref="Prestamo"/>.</returns>
     public Prestamo ObtenerPorId(int idPrestamo)
@@ -44,9 +44,9 @@ public class PrestamoServicios
         return prestamo;
     }
 
-    /// <summary>
+    
     /// Obtiene los préstamos activos o pendientes de devolución de un miembro del personal.
-    /// </summary>
+    
     /// <param name="personalId">Identificador del solicitante.</param>
     /// <returns>Lista de <see cref="PrestamoDTO"/>.</returns>
     public List<PrestamoDTO> ObtenerPrestamosPendientes(int personalId)
@@ -81,9 +81,9 @@ public class PrestamoServicios
         return prestamos;
     }
 
-    /// <summary>
+    
     /// Cuenta la cantidad total de préstamos registrados.
-    /// </summary>
+    
     public int Contar()
     {
         using var ctx = new AppDbContext();
@@ -91,9 +91,9 @@ public class PrestamoServicios
         return repo.Consultar().Count();
     }
 
-    /// <summary>
+    
     /// Cuenta los préstamos en un estado específico.
-    /// </summary>
+    
     public int ContarPorEstado(int idEstado)
     {
         using var ctx = new AppDbContext();
@@ -101,9 +101,9 @@ public class PrestamoServicios
         return repo.Consultar().Count(x => x.EstadoId == idEstado);
     }
 
-    /// <summary>
+    
     /// Lista todos los préstamos registrados en el sistema.
-    /// </summary>
+    
     public List<PrestamoDTO> Listar()
     {
         using var ctx = new AppDbContext();
@@ -124,9 +124,9 @@ public class PrestamoServicios
             }).ToList();
     }
 
-    /// <summary>
+    
     /// Lista el detalle pormenorizado de préstamos con nombre de activo y solicitante.
-    /// </summary>
+    
     public List<PrestamoListaDTO> ListarDetalle()
     {
         using var ctx = new AppDbContext();
@@ -149,13 +149,27 @@ public class PrestamoServicios
             }).ToList();
     }
 
-    /// <summary>
+    
     /// Construye un objeto detalle a partir de un activo físico disponible.
-    /// </summary>
+    
     public DetallePrestamoDTO CrearDetalleDesdeActivo(int idActivoFisico)
     {
-        var activoServicios = new ActivoFisicoServicios();
-        var activo = activoServicios.ObtenerPorId(idActivoFisico);
+        Validador.ValidarIdPositivo(idActivoFisico, nameof(idActivoFisico));
+
+        using var ctx = new AppDbContext();
+        var activo = ctx.ActivoFisico
+            .AsNoTracking()
+            .Include(a => a.Activo)
+                .ThenInclude(a => a!.SubCategoria)
+            .Include(a => a.Activo)
+                .ThenInclude(a => a!.Marca)
+            .Include(a => a.Estado)
+            .FirstOrDefault(a => a.Id == idActivoFisico);
+
+        if (activo == null)
+        {
+            throw new EntidadNoEncontradaNegocioExcepcion(nameof(ActivoFisico), idActivoFisico);
+        }
 
         if (activo.EstadoId != (int)EstadoActivoFisico.Disponible)
         {
@@ -178,9 +192,9 @@ public class PrestamoServicios
         };
     }
 
-    /// <summary>
+    
     /// Registra un nuevo préstamo y sus renglones correspondientes actualizando el estado de los activos a 'Prestado' de forma transaccional.
-    /// </summary>
+    
     public void RegistrarPrestamo(Prestamo prestamo, List<DetallePrestamo> detalle)
     {
         if (prestamo == null)
@@ -192,8 +206,17 @@ public class PrestamoServicios
         Validar(prestamo);
 
         var estadoServicios = new EstadoServicios();
+        if (!prestamo.EstadoId.HasValue || prestamo.EstadoId.Value <= 0)
+        {
+            prestamo.EstadoId = (int)EstadoPrestamo.Vigente;
+        }
         estadoServicios.ValidarEstado(prestamo.EstadoId.GetValueOrDefault(), TipoEstadoEnum.Prestamo);
+
+        var personalServicios = new PersonalServicios();
+        personalServicios.ValidarEstadoPersonal(prestamo.PersonalSolicitanteId);
+
         prestamo.UsuarioRegistroId = SesionActual.Usuario?.Id ?? 1;
+        prestamo.FechaRegistro = prestamo.FechaPrestamo;
 
         using var ctx = new AppDbContext();
         using var transaccion = ctx.Database.BeginTransaction();
@@ -204,13 +227,9 @@ public class PrestamoServicios
             var repoActivoFisico = new RepositorioGenerico<ActivoFisico>(ctx);
 
             repo.Agregar(prestamo);
-            ctx.SaveChanges();
 
             foreach (var item in detalle)
             {
-                item.PrestamoId = prestamo.Id;
-                detalleRepo.Agregar(item);
-
                 var activo = repoActivoFisico.ObtenerPorId(item.ActivoFisicoId);
                 if (activo == null)
                 {
@@ -222,16 +241,21 @@ public class PrestamoServicios
                     throw new ReglaNegocioExcepcion($"El activo '{activo.CodEtiquetaQR}' ya no se encuentra disponible.");
                 }
 
+                var nuevoDetalle = new DetallePrestamo
+                {
+                    PrestamoId = prestamo.Id,
+                    ActivoFisicoId = item.ActivoFisicoId
+                };
+                detalleRepo.Agregar(nuevoDetalle);
+
                 activo.EstadoId = (int)EstadoActivoFisico.Prestado;
                 repoActivoFisico.Actualizar(activo);
             }
 
-            ctx.SaveChanges();
-
             string valoresNuevos = $"FechaPrestamo: {prestamo.FechaPrestamo}, FechaLimite: {prestamo.FechaLimite}, Solicitante: {prestamo.PersonalSolicitanteId}";
 
             var auditoriaServicios = new AuditoriaServicios();
-            auditoriaServicios.Registrar("Prestamo", prestamo.Id, TipoAccionAuditoria.Crear, string.Empty, valoresNuevos);
+            auditoriaServicios.Registrar(ctx, "Prestamo", prestamo.Id, TipoAccionAuditoria.Crear, string.Empty, valoresNuevos);
 
             transaccion.Commit();
         }
@@ -243,22 +267,22 @@ public class PrestamoServicios
         catch (Exception ex)
         {
             transaccion.Rollback();
-            throw new ReglaNegocioExcepcion("Error al registrar la transacción del préstamo.", ex);
+            throw new ReglaNegocioExcepcion(ExcepcionHelper.FormatearError("Error al registrar la transacción del préstamo.", ex), ex);
         }
     }
 
-    /// <summary>
+    
     /// Valida los datos esenciales del préstamo.
-    /// </summary>
+    
     private void Validar(Prestamo prestamo)
     {
         Validador.ValidarIdPositivo(prestamo.PersonalSolicitanteId, nameof(prestamo.PersonalSolicitanteId));
         ValidarFechas(prestamo.FechaPrestamo, prestamo.FechaLimite);
     }
 
-    /// <summary>
+    
     /// Valida el rango cronológico entre la fecha del préstamo y la fecha límite acordada.
-    /// </summary>
+    
     private void ValidarFechas(DateTime fechaPrestamo, DateTime fechaLimite)
     {
         if (fechaLimite.Date < fechaPrestamo.Date)
@@ -267,17 +291,17 @@ public class PrestamoServicios
         }
     }
 
-    /// <summary>
+    
     /// Verifica si un activo físico ya fue agregado a la lista de detalles de préstamo.
-    /// </summary>
+    
     public bool ExisteActivoEnDetalle(List<DetallePrestamoDTO> lista, int idActivoFisico)
     {
         return lista.Any(x => x.ActivoFisicoId == idActivoFisico);
     }
 
-    /// <summary>
+    
     /// Remueve un activo del detalle de préstamo.
-    /// </summary>
+    
     public void EliminarDetalle(List<DetallePrestamoDTO> detalle, int activoFisicoId)
     {
         var item = detalle.FirstOrDefault(a => a.ActivoFisicoId == activoFisicoId);
@@ -288,9 +312,9 @@ public class PrestamoServicios
         detalle.Remove(item);
     }
 
-    /// <summary>
+    
     /// Incorpora un nuevo activo al detalle de préstamo.
-    /// </summary>
+    
     public void AgregarDetalle(List<DetallePrestamoDTO> detalle, DetallePrestamoDTO nuevo)
     {
         if (nuevo == null)
@@ -304,9 +328,9 @@ public class PrestamoServicios
         detalle.Add(nuevo);
     }
 
-    /// <summary>
+    
     /// Actualiza la información de un préstamo existente.
-    /// </summary>
+    
     public void Actualizar(Prestamo prestamo)
     {
         if (prestamo == null)

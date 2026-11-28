@@ -1,8 +1,8 @@
 namespace SGICE.Entidades.DTOs;
 
-/// <summary>
+
 /// DTO para datos de centros educativos.
-/// </summary>
+
 public class CentroEducativoDTO
 {
     public int IdCentroEducativo { get; set; }

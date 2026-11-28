@@ -2,9 +2,9 @@ using System.ComponentModel.DataAnnotations.Schema;
 
 namespace SGICE.Entidades;
 
-/// <summary>
+
 /// Detalle cuantitativo de renglones de activos recibidos en una entrada.
-/// </summary>
+
 public class DetalleEntrada : EntidadBase
 {
     [NotMapped]

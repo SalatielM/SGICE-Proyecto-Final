@@ -1,8 +1,8 @@
 namespace SGICE.Entidades.DTOs;
 
-/// <summary>
+
 /// DTO para orden de intervención técnica de mantenimiento.
-/// </summary>
+
 public class MantenimientoDTO
 {
     public int MantenimientoId { get; set; }

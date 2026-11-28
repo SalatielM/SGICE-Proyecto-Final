@@ -5,9 +5,9 @@ using SGICE.Negocio.Validaciones;
 
 namespace SGICE.Negocio.Seguridad;
 
-/// <summary>
+
 /// Provee servicios de negocio para copias de seguridad de la base de datos SQL Server.
-/// </summary>
+
 public class BackupServicios
 {
     public void CrearBackup(string rutaArchivo)

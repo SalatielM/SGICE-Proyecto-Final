@@ -4,11 +4,11 @@ using Xunit;
 
 namespace SGICE.Tests.Validaciones;
 
-/// <summary>
+
 /// Pruebas unitarias para la clase estática <see cref="Validador"/>,
 /// cubriendo validaciones de cédula dominicana (Luhn/Módulo 10), correo electrónico,
 /// rangos numéricos positivos, identificadores y teléfonos dominicanos.
-/// </summary>
+
 public class ValidadorTests
 {
     #region Validaciones de Cédula Dominicana (Módulo 10 / Luhn)

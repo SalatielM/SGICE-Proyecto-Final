@@ -2,9 +2,9 @@ using System.ComponentModel.DataAnnotations.Schema;
 
 namespace SGICE.Entidades;
 
-/// <summary>
+
 /// Detalle del activo físico devuelto y el estado en el que fue recibido.
-/// </summary>
+
 public class DetalleDevolucion : EntidadBase
 {
     [NotMapped]

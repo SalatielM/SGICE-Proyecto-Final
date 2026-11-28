@@ -1,8 +1,8 @@
 namespace SGICE.Entidades.DTOs;
 
-/// <summary>
+
 /// DTO para registros de auditoría.
-/// </summary>
+
 public class AuditoriaDTO
 {
     public int IdAuditoria { get; set; }

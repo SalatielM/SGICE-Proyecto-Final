@@ -2,9 +2,9 @@ using System.ComponentModel.DataAnnotations.Schema;
 
 namespace SGICE.Entidades;
 
-/// <summary>
+
 /// Detalle individual de un activo físico movilizado con su ubicación de origen y destino.
-/// </summary>
+
 public class DetalleTraslado : EntidadBase
 {
     [NotMapped]

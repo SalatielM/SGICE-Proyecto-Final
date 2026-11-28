@@ -1,8 +1,8 @@
 namespace SGICE.Entidades.DTOs;
 
-/// <summary>
+
 /// DTO para el detalle individual de un activo devuelto.
-/// </summary>
+
 public class DetalleDevolucionDTO
 {
     public int IdDetalleDevolucion { get; set; }

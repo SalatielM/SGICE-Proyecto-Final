@@ -1,8 +1,8 @@
 namespace SGICE.Entidades.DTOs;
 
-/// <summary>
+
 /// DTO para representación y listado de activos de catálogo.
-/// </summary>
+
 public class ActivoDTO
 {
     public int IdActivo { get; set; }

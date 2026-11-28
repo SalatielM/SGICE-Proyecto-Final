@@ -2,9 +2,9 @@ using System.ComponentModel.DataAnnotations.Schema;
 
 namespace SGICE.Entidades;
 
-/// <summary>
+
 /// Subcategoría que refina la clasificación de una categoría principal de activos.
-/// </summary>
+
 public class SubCategoria : EntidadBase
 {
     [NotMapped]

@@ -18,6 +18,8 @@ public partial class FrmEntradas : Form
     public FrmEntradas()
     {
         InitializeComponent();
+        Activated += (_, _) => CargarCombos();
+        VisibleChanged += (_, _) => { if (Visible) CargarCombos(); };
     }
 
     private void FrmEntradas_Load(object? sender, EventArgs e)
@@ -29,16 +31,30 @@ public partial class FrmEntradas : Form
     {
         try
         {
-            cmbTipoDoc.DataSource = Enum.GetValues<TipoDocReferencia>();
+            object? tipoDocSel = cmbTipoDoc.SelectedItem;
+            object? activoSel = cmbActivo.SelectedValue;
+
+            if (cmbTipoDoc.DataSource == null)
+            {
+                cmbTipoDoc.DataSource = Enum.GetValues<TipoDocReferencia>();
+            }
+            if (tipoDocSel is TipoDocReferencia td)
+            {
+                cmbTipoDoc.SelectedItem = td;
+            }
 
             var activos = _activoServicios.ObtenerTodos().ToList();
             cmbActivo.DataSource = activos;
             cmbActivo.DisplayMember = "Nombre";
             cmbActivo.ValueMember = "Id";
+            if (activoSel is int aId && activos.Any(x => x.Id == aId))
+            {
+                cmbActivo.SelectedValue = aId;
+            }
         }
         catch (Exception ex)
         {
-            MessageBox.Show($"Error al cargar catálogos para entradas: {ex.Message}", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            MessageBox.Show($"Error al cargar catálogos para entradas: {ExcepcionHelper.ObtenerMensajeDetallado(ex)}", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
         }
     }
 
@@ -71,7 +87,15 @@ public partial class FrmEntradas : Form
 
             var nuevosGenerados = _entradaServicios.GenerarActivosFisicosTemporales(detalle, _activosFisicos);
 
-            _detalles.Add(detalle);
+            var detalleExistente = _detalles.FirstOrDefault(d => d.ActivoId == activoId);
+            if (detalleExistente != null)
+            {
+                detalleExistente.Cantidad += cantidad;
+            }
+            else
+            {
+                _detalles.Add(detalle);
+            }
             _activosFisicos.AddRange(nuevosGenerados);
 
             RefrescarGrid();
@@ -79,11 +103,11 @@ public partial class FrmEntradas : Form
         }
         catch (NegocioExcepcion ex)
         {
-            MessageBox.Show(ex.Message, "Validación de Negocio", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            MessageBox.Show(ExcepcionHelper.ObtenerMensajeDetallado(ex), "Validación de Negocio", MessageBoxButtons.OK, MessageBoxIcon.Warning);
         }
         catch (Exception ex)
         {
-            MessageBox.Show($"Error al generar activos físicos: {ex.Message}", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            MessageBox.Show($"Error al generar activos físicos: {ExcepcionHelper.ObtenerMensajeDetallado(ex)}", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
         }
     }
 
@@ -116,8 +140,12 @@ public partial class FrmEntradas : Form
 
         if (dgvActivosFisicos.Columns["CodEtiquetaQR"] != null)
             dgvActivosFisicos.Columns["CodEtiquetaQR"].HeaderText = "Código Etiqueta QR";
+        if (dgvActivosFisicos.Columns["NumSerie"] != null)
+            dgvActivosFisicos.Columns["NumSerie"].HeaderText = "No. Serie";
         if (dgvActivosFisicos.Columns["Activo"] != null)
             dgvActivosFisicos.Columns["Activo"].HeaderText = "Activo";
+        if (dgvActivosFisicos.Columns["Categoria"] != null)
+            dgvActivosFisicos.Columns["Categoria"].HeaderText = "Categoría";
         if (dgvActivosFisicos.Columns["SubCategoria"] != null)
             dgvActivosFisicos.Columns["SubCategoria"].HeaderText = "Subcategoría";
         if (dgvActivosFisicos.Columns["Marca"] != null)
@@ -192,11 +220,11 @@ public partial class FrmEntradas : Form
         }
         catch (NegocioExcepcion ex)
         {
-            MessageBox.Show(ex.Message, "Validación de Regla de Negocio", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            MessageBox.Show(ExcepcionHelper.ObtenerMensajeDetallado(ex), "Validación de Regla de Negocio", MessageBoxButtons.OK, MessageBoxIcon.Warning);
         }
         catch (Exception ex)
         {
-            MessageBox.Show($"Error al registrar la entrada transaccional: {ex.Message}", "Error Crítico", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            MessageBox.Show($"Error al registrar la entrada transaccional: {ExcepcionHelper.ObtenerMensajeDetallado(ex)}", "Error Crítico", MessageBoxButtons.OK, MessageBoxIcon.Error);
         }
         finally
         {
@@ -219,5 +247,10 @@ public partial class FrmEntradas : Form
         txtObservacion.Clear();
         txtCantidad.Clear();
         errorProvider.Clear();
+    }
+
+    private void lblTipoDoc_Click(object sender, EventArgs e)
+    {
+
     }
 }

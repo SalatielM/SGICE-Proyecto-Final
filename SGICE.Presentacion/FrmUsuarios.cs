@@ -14,6 +14,8 @@ public partial class FrmUsuarios : Form
     public FrmUsuarios()
     {
         InitializeComponent();
+        Activated += (_, _) => CargarComboRoles();
+        VisibleChanged += (_, _) => { if (Visible) CargarComboRoles(); };
     }
 
     private void FrmUsuarios_Load(object? sender, EventArgs e)
@@ -26,14 +28,19 @@ public partial class FrmUsuarios : Form
     {
         try
         {
+            object? rolSel = cmbRol.SelectedValue;
             var roles = _rolServicio.ObtenerTodos().ToList();
             cmbRol.DataSource = roles;
             cmbRol.DisplayMember = "Nombre";
             cmbRol.ValueMember = "Id";
+            if (rolSel is int rId && roles.Any(r => r.Id == rId))
+            {
+                cmbRol.SelectedValue = rId;
+            }
         }
         catch (Exception ex)
         {
-            MessageBox.Show($"Error al cargar roles: {ex.Message}", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            MessageBox.Show($"Error al cargar roles: {ExcepcionHelper.ObtenerMensajeDetallado(ex)}", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
         }
     }
 
@@ -82,7 +89,7 @@ public partial class FrmUsuarios : Form
         }
         catch (Exception ex)
         {
-            MessageBox.Show($"Error al cargar usuarios: {ex.Message}", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            MessageBox.Show($"Error al cargar usuarios: {ExcepcionHelper.ObtenerMensajeDetallado(ex)}", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
         }
     }
 
@@ -93,6 +100,9 @@ public partial class FrmUsuarios : Form
             _idSeleccionado = dto.IdUsuario;
             txtNombreUsuario.Text = dto.NombreUsuario;
             txtNombreUsuario.Enabled = false; // no cambiar nombre de usuario al editar
+            txtNombreUsuario.ReadOnly = true;
+            txtClave.Enabled = true;
+            txtClave.ReadOnly = false;
             txtClave.Clear();
             txtNombre.Text = dto.Nombre;
             txtApellido.Text = dto.Apellido;
@@ -123,6 +133,9 @@ public partial class FrmUsuarios : Form
     {
         _idSeleccionado = 0;
         txtNombreUsuario.Enabled = true;
+        txtNombreUsuario.ReadOnly = false;
+        txtClave.Enabled = true;
+        txtClave.ReadOnly = false;
         txtNombreUsuario.Clear();
         txtClave.Clear();
         txtNombre.Clear();
@@ -130,6 +143,10 @@ public partial class FrmUsuarios : Form
         txtCedula.Clear();
         txtTelefono.Clear();
         txtCorreo.Clear();
+        if (cmbRol.Items.Count > 0)
+        {
+            cmbRol.SelectedIndex = 0;
+        }
         errorProvider.Clear();
         txtNombreUsuario.Focus();
     }
@@ -210,6 +227,11 @@ public partial class FrmUsuarios : Form
             }
             else
             {
+                if (!string.IsNullOrWhiteSpace(txtClave.Text))
+                {
+                    new SeguridadServicios().ValidarClave(txtClave.Text);
+                }
+
                 var existente = _servicio.ObtenerPorId(_idSeleccionado);
                 existente.Nombre = txtNombre.Text.Trim();
                 existente.Apellido = txtApellido.Text.Trim();
@@ -223,9 +245,7 @@ public partial class FrmUsuarios : Form
                 // Si ingresó una nueva contraseña opcional
                 if (!string.IsNullOrWhiteSpace(txtClave.Text))
                 {
-                    var seg = new SeguridadServicios();
-                    existente.ClaveHash = seg.GenerarHash(txtClave.Text);
-                    _servicio.Actualizar(existente);
+                    _servicio.ActualizarClave(existente.Id, txtClave.Text);
                 }
 
                 MessageBox.Show("Usuario actualizado con éxito.", "Éxito", MessageBoxButtons.OK, MessageBoxIcon.Information);
@@ -236,11 +256,11 @@ public partial class FrmUsuarios : Form
         }
         catch (NegocioExcepcion ex)
         {
-            MessageBox.Show(ex.Message, "Validación de Negocio", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            MessageBox.Show(ExcepcionHelper.ObtenerMensajeDetallado(ex), "Validación de Negocio", MessageBoxButtons.OK, MessageBoxIcon.Warning);
         }
         catch (Exception ex)
         {
-            MessageBox.Show($"Error al guardar usuario: {ex.Message}", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            MessageBox.Show($"Error al guardar usuario: {ExcepcionHelper.ObtenerMensajeDetallado(ex)}", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
         }
     }
 

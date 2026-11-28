@@ -1,8 +1,8 @@
 namespace SGICE.Entidades.DTOs;
 
-/// <summary>
+
 /// DTO para solicitud de mantenimiento.
-/// </summary>
+
 public class SolicitudMantenimientoDTO
 {
     public int IdSolicitudMantenimiento { get; set; }

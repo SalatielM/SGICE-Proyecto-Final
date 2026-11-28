@@ -6,10 +6,10 @@ using SGICE.Entidades;
 
 namespace SGICE.Datos.Repositorios;
 
-/// <summary>
+
 /// Implementación de repositorio genérico con Entity Framework Core.
 /// Maneja bloques try-catch-finally jerárquicos y consultas LINQ optimizadas.
-/// </summary>
+
 /// <typeparam name="T">Entidad de dominio derivada de EntidadBase</typeparam>
 public class RepositorioGenerico<T> : IRepositorioGenerico<T> where T : EntidadBase
 {

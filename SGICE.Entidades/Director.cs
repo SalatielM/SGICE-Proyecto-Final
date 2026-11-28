@@ -2,9 +2,9 @@ using System.ComponentModel.DataAnnotations.Schema;
 
 namespace SGICE.Entidades;
 
-/// <summary>
+
 /// Director de centro educativo con facultad de autorización en el sistema.
-/// </summary>
+
 public class Director : EntidadBase
 {
     [NotMapped]

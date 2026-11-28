@@ -2,9 +2,9 @@ using System.ComponentModel.DataAnnotations.Schema;
 
 namespace SGICE.Entidades;
 
-/// <summary>
+
 /// Solicitud formal de mantenimiento correctivo o preventivo para activos del centro.
-/// </summary>
+
 public class SolicitudMantenimiento : EntidadBase
 {
     [NotMapped]

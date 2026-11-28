@@ -11,9 +11,9 @@ using SGICE.Negocio.Validaciones;
 
 namespace SGICE.Negocio.Catalogos;
 
-/// <summary>
+
 /// Gestiona los edificios del centro educativo y sus pisos.
-/// </summary>
+
 public class EdificioServicios
 {
     private readonly AuditoriaServicios _auditoria = new();

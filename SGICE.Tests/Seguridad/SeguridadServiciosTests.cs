@@ -4,10 +4,10 @@ using Xunit;
 
 namespace SGICE.Tests.Seguridad;
 
-/// <summary>
+
 /// Pruebas unitarias para <see cref="SeguridadServicios"/>, evaluando la generación de hash SHA-256,
 /// verificación de claves en texto plano, y validaciones de seguridad de contraseña.
-/// </summary>
+
 public class SeguridadServiciosTests
 {
     private readonly SeguridadServicios _seguridad = new();

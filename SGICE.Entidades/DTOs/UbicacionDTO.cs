@@ -1,8 +1,8 @@
 namespace SGICE.Entidades.DTOs;
 
-/// <summary>
+
 /// DTO para ubicaciones físicas (aulas, laboratorios, oficinas).
-/// </summary>
+
 public class UbicacionDTO
 {
     public int IdUbicacion { get; set; }

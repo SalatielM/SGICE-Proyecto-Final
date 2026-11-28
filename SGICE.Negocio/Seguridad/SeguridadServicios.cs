@@ -5,14 +5,14 @@ using SGICE.Negocio.Validaciones;
 
 namespace SGICE.Negocio.Seguridad;
 
-/// <summary>
+
 /// Provee servicios de criptografía para contraseñas y credenciales de usuario.
-/// </summary>
+
 public class SeguridadServicios
 {
-    /// <summary>
+    
     /// Genera un hash criptográfico SHA-256 en formato hexadecimal para una contraseña.
-    /// </summary>
+    
     /// <param name="clave">Contraseña en texto plano</param>
     /// <returns>Hash en formato hexadecimal de 64 caracteres en mayúsculas</returns>
     public string GenerarHash(string clave)
@@ -26,9 +26,9 @@ public class SeguridadServicios
         return Convert.ToHexString(hashBytes);
     }
 
-    /// <summary>
+    
     /// Comprueba si una contraseña en texto plano coincide con su hash almacenado.
-    /// </summary>
+    
     public bool VerificarHash(string clave, string hashAlmacenado)
     {
         if (string.IsNullOrWhiteSpace(clave) || string.IsNullOrWhiteSpace(hashAlmacenado))
@@ -40,9 +40,9 @@ public class SeguridadServicios
         return string.Equals(hashGenerado, hashAlmacenado, StringComparison.OrdinalIgnoreCase);
     }
 
-    /// <summary>
+    
     /// Valida que la contraseña cumpla los requisitos mínimos de longitud y obligatoriedad.
-    /// </summary>
+    
     public void ValidarClave(string clave)
     {
         Validador.ValidarRequerido(clave, "Contraseña");

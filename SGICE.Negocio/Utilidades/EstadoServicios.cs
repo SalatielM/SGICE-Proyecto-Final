@@ -8,9 +8,9 @@ using SGICE.Negocio.Validaciones;
 
 namespace SGICE.Negocio.Utilidades;
 
-/// <summary>
+
 /// Servicios de consulta y validación de estados configurados en el sistema.
-/// </summary>
+
 public class EstadoServicios
 {
     public IEnumerable<Estado> ObtenerTodos()

@@ -8,17 +8,26 @@ using SGICE.Negocio.Validaciones;
 
 namespace SGICE.Negocio.Seguridad;
 
-/// <summary>
+
 /// Registra y consulta las bitácoras de auditoría de acciones sobre la base de datos.
-/// </summary>
+
 public class AuditoriaServicios
 {
     public void Registrar(string tabla, int registroId, TipoAccionAuditoria accion, string? valorAnterior, string? valorNuevo)
     {
+        using var ctx = new AppDbContext();
+        Registrar(ctx, tabla, registroId, accion, valorAnterior, valorNuevo);
+    }
+
+    
+    /// Registra la auditoría reutilizando un contexto y transacción de base de datos existente.
+    
+    public void Registrar(AppDbContext ctx, string tabla, int registroId, TipoAccionAuditoria accion, string? valorAnterior, string? valorNuevo)
+    {
+        if (ctx == null) throw new ArgumentNullException(nameof(ctx));
         Validador.ValidarRequerido(tabla, "Nombre de Tabla");
         Validador.ValidarRangoPositivo(registroId, "RegistroId");
 
-        using var ctx = new AppDbContext();
         int directorId = ObtenerDirectorVigenteId(ctx);
         if (directorId <= 0)
         {

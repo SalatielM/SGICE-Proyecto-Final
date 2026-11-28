@@ -2,9 +2,9 @@ using System.ComponentModel.DataAnnotations.Schema;
 
 namespace SGICE.Entidades;
 
-/// <summary>
+
 /// Registro maestro de descargo o salida formal de bienes de la institución.
-/// </summary>
+
 public class Salida : EntidadBase
 {
     [NotMapped]

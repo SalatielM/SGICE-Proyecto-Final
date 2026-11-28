@@ -1,9 +1,9 @@
 namespace SGICE.Negocio.Excepciones;
 
-/// <summary>
+
 /// Excepción base para la capa de lógica de negocio (BLL).
 /// Provee la jerarquía principal de excepciones para el dominio de SGICE.
-/// </summary>
+
 public class NegocioExcepcion : Exception
 {
     public NegocioExcepcion(string mensaje) : base(mensaje)
@@ -15,9 +15,9 @@ public class NegocioExcepcion : Exception
     }
 }
 
-/// <summary>
+
 /// Excepción lanzada cuando una validación de formato, campo obligatorio o rango no es superada.
-/// </summary>
+
 public class ValidacionNegocioExcepcion : NegocioExcepcion
 {
     public string Campo { get; }
@@ -33,9 +33,9 @@ public class ValidacionNegocioExcepcion : NegocioExcepcion
     }
 }
 
-/// <summary>
+
 /// Excepción lanzada cuando se infringe una regla o invariante de negocio (ej. activo no disponible, usuario inactivo).
-/// </summary>
+
 public class ReglaNegocioExcepcion : NegocioExcepcion
 {
     public ReglaNegocioExcepcion(string mensaje) : base(mensaje)
@@ -47,9 +47,9 @@ public class ReglaNegocioExcepcion : NegocioExcepcion
     }
 }
 
-/// <summary>
+
 /// Excepción lanzada cuando un registro solicitado no existe en la base de datos para una operación de negocio.
-/// </summary>
+
 public class EntidadNoEncontradaNegocioExcepcion : NegocioExcepcion
 {
     public EntidadNoEncontradaNegocioExcepcion(string mensaje) : base(mensaje)

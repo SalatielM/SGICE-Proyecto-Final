@@ -2,9 +2,9 @@ using System.ComponentModel.DataAnnotations.Schema;
 
 namespace SGICE.Entidades;
 
-/// <summary>
+
 /// Proceso de intervención técnica de mantenimiento ejecutado sobre activos.
-/// </summary>
+
 public class Mantenimiento : EntidadBase
 {
     [NotMapped]

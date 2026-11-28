@@ -10,21 +10,21 @@ using SGICE.Negocio.Validaciones;
 
 namespace SGICE.Negocio.Operaciones;
 
-/// <summary>
+
 /// Provee los servicios para la emisión, validación y control de solicitudes de mantenimiento preventivo y correctivo de activos.
-/// </summary>
+
 public class SolicitudMantenimientoServicios
 {
-    /// <summary>
+    
     /// Inicializa una nueva instancia de la clase <see cref="SolicitudMantenimientoServicios"/>.
-    /// </summary>
+    
     public SolicitudMantenimientoServicios()
     {
     }
 
-    /// <summary>
+    
     /// Obtiene una solicitud de mantenimiento por su identificador primario.
-    /// </summary>
+    
     public SolicitudMantenimiento ObtenerPorId(int idSolicitud)
     {
         Validador.ValidarIdPositivo(idSolicitud, nameof(idSolicitud));
@@ -41,9 +41,9 @@ public class SolicitudMantenimientoServicios
         return solicitud;
     }
 
-    /// <summary>
+    
     /// Obtiene la información técnica de un activo físico para agregarlo a una solicitud de mantenimiento.
-    /// </summary>
+    
     public DetalleSolicitudMantenimientoDTO? ObtenerActivoParaSolicitud(int activoFisicoId)
     {
         Validador.ValidarIdPositivo(activoFisicoId, nameof(activoFisicoId));
@@ -70,9 +70,9 @@ public class SolicitudMantenimientoServicios
             }).FirstOrDefault();
     }
 
-    /// <summary>
+    
     /// Obtiene el total de solicitudes de mantenimiento registradas.
-    /// </summary>
+    
     public int Contar()
     {
         using var ctx = new AppDbContext();
@@ -80,9 +80,9 @@ public class SolicitudMantenimientoServicios
         return repo.Consultar().Count();
     }
 
-    /// <summary>
+    
     /// Obtiene el total de solicitudes en un estado determinado.
-    /// </summary>
+    
     public int ContarPorEstado(int idEstado)
     {
         using var ctx = new AppDbContext();
@@ -90,9 +90,9 @@ public class SolicitudMantenimientoServicios
         return repo.Consultar().Count(x => x.EstadoId == idEstado);
     }
 
-    /// <summary>
+    
     /// Lista las solicitudes de mantenimiento registradas con su estado.
-    /// </summary>
+    
     public List<SolicitudMantenimientoDTO> Listar()
     {
         using var ctx = new AppDbContext();
@@ -109,9 +109,9 @@ public class SolicitudMantenimientoServicios
             .ToList();
     }
 
-    /// <summary>
+    
     /// Valida que el activo no posea solicitudes de mantenimiento pendientes activas.
-    /// </summary>
+    
     public void ValidarActivoDisponible(AppDbContext ctx, int activoFisicoId)
     {
         bool existe = ctx.DetalleSolicitudMantenimiento
@@ -126,9 +126,9 @@ public class SolicitudMantenimientoServicios
         }
     }
 
-    /// <summary>
+    
     /// Valida que el activo no se encuentre prestado ni ya pendiente de mantenimiento.
-    /// </summary>
+    
     private void ValidarActivo(ActivoFisico activo)
     {
         if (activo == null)
@@ -145,9 +145,9 @@ public class SolicitudMantenimientoServicios
         }
     }
 
-    /// <summary>
+    
     /// Valida los datos requeridos de la solicitud y sus renglones.
-    /// </summary>
+    
     private void Validar(SolicitudMantenimiento solicitud, List<DetalleSolicitudMantenimientoDTO> detalle)
     {
         if (solicitud == null)
@@ -163,21 +163,25 @@ public class SolicitudMantenimientoServicios
             throw new ReglaNegocioExcepcion("La fecha de solicitud no puede ser posterior al día de hoy.");
         }
 
+        Validador.ValidarLongitudMaxima(solicitud.ObservacionGeneral, 300, nameof(solicitud.ObservacionGeneral));
+
         foreach (var activo in detalle)
         {
             Validador.ValidarRequerido(activo.DescripcionProblema, "Descripción del Problema");
+            Validador.ValidarLongitudMaxima(activo.DescripcionProblema, 300, "Descripción del Problema");
         }
     }
 
-    /// <summary>
+    
     /// Registra la solicitud de mantenimiento y sus renglones, cambiando el estado de los activos a 'PendienteDeMantenimiento' de forma transaccional.
-    /// </summary>
+    
     public int RegistrarSolicitud(SolicitudMantenimiento solicitud, List<DetalleSolicitudMantenimientoDTO> detalle)
     {
         Validar(solicitud, detalle);
 
         solicitud.UsuarioRegistroId = SesionActual.Usuario?.Id ?? 1;
         solicitud.EstadoId = (int)EstadoSolicitudMantenimiento.Pendiente;
+        solicitud.FechaRegistro = solicitud.FechaSolicitud;
 
         using var ctx = new AppDbContext();
         using var transaccion = ctx.Database.BeginTransaction();
@@ -185,14 +189,18 @@ public class SolicitudMantenimientoServicios
         {
             var repo = new RepositorioGenerico<SolicitudMantenimiento>(ctx);
             var detalleRepo = new RepositorioGenerico<DetalleSolicitudMantenimiento>(ctx);
-            var activoFisicoServicios = new ActivoFisicoServicios();
+            var repoActivoFisico = new RepositorioGenerico<ActivoFisico>(ctx);
 
             repo.Agregar(solicitud);
-            ctx.SaveChanges();
 
             foreach (var activos in detalle)
             {
-                var activo = activoFisicoServicios.ObtenerPorId(activos.ActivoFisicoId);
+                var activo = repoActivoFisico.ObtenerPorId(activos.ActivoFisicoId);
+                if (activo == null)
+                {
+                    throw new EntidadNoEncontradaNegocioExcepcion(nameof(ActivoFisico), activos.ActivoFisicoId);
+                }
+
                 ValidarActivo(activo);
                 ValidarActivoDisponible(ctx, activos.ActivoFisicoId);
 
@@ -205,15 +213,13 @@ public class SolicitudMantenimientoServicios
                 detalleRepo.Agregar(nuevoDetalle);
 
                 activo.EstadoId = (int)EstadoActivoFisico.PendienteDeMantenimiento;
-                activoFisicoServicios.Actualizar(activo);
+                repoActivoFisico.Actualizar(activo);
             }
-
-            ctx.SaveChanges();
 
             string valoresNuevos = $"FechaSolicitud: {solicitud.FechaSolicitud}, Obs: {solicitud.ObservacionGeneral}, Estado: {solicitud.EstadoId}";
 
             var auditoriaServicios = new AuditoriaServicios();
-            auditoriaServicios.Registrar("Solicitud Mantenimiento", solicitud.Id, TipoAccionAuditoria.Crear, string.Empty, valoresNuevos);
+            auditoriaServicios.Registrar(ctx, "Solicitud Mantenimiento", solicitud.Id, TipoAccionAuditoria.Crear, string.Empty, valoresNuevos);
 
             transaccion.Commit();
             return solicitud.Id;
@@ -226,21 +232,21 @@ public class SolicitudMantenimientoServicios
         catch (Exception ex)
         {
             transaccion.Rollback();
-            throw new ReglaNegocioExcepcion("Error al registrar la solicitud de mantenimiento.", ex);
+            throw new ReglaNegocioExcepcion(ExcepcionHelper.FormatearError("Error al registrar la solicitud de mantenimiento.", ex), ex);
         }
     }
 
-    /// <summary>
+    
     /// Verifica si un activo físico ya fue agregado a la lista de detalles de la solicitud.
-    /// </summary>
+    
     public bool ExisteActivoEnDetalle(List<DetalleSolicitudMantenimientoDTO> detalle, int activoFisicoId)
     {
         return detalle.Any(x => x.ActivoFisicoId == activoFisicoId);
     }
 
-    /// <summary>
+    
     /// Agrega un nuevo ítem a la lista de solicitud en memoria.
-    /// </summary>
+    
     public void AgregarDetalle(List<DetalleSolicitudMantenimientoDTO> detalle, DetalleSolicitudMantenimientoDTO nuevo)
     {
         if (nuevo == null)
@@ -254,9 +260,9 @@ public class SolicitudMantenimientoServicios
         detalle.Add(nuevo);
     }
 
-    /// <summary>
+    
     /// Remueve un activo de la solicitud en memoria.
-    /// </summary>
+    
     public void EliminarDetalle(List<DetalleSolicitudMantenimientoDTO> detalle, int activoFisicoId)
     {
         var item = detalle.FirstOrDefault(x => x.ActivoFisicoId == activoFisicoId);
@@ -267,9 +273,9 @@ public class SolicitudMantenimientoServicios
         detalle.Remove(item);
     }
 
-    /// <summary>
+    
     /// Obtiene el próximo número identificador proyectado para la solicitud.
-    /// </summary>
+    
     public int ObtenerProximoNumeroSolicitud()
     {
         using var ctx = new AppDbContext();
@@ -280,9 +286,9 @@ public class SolicitudMantenimientoServicios
         return ctx.SolicitudMantenimiento.Max(s => s.Id) + 1;
     }
 
-    /// <summary>
+    
     /// Actualiza una solicitud de mantenimiento existente.
-    /// </summary>
+    
     public void Actualizar(SolicitudMantenimiento solicitud)
     {
         if (solicitud == null)

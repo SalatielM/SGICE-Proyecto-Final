@@ -2,9 +2,9 @@ using System.ComponentModel.DataAnnotations.Schema;
 
 namespace SGICE.Entidades;
 
-/// <summary>
+
 /// Representa un estado dentro del sistema para diversos módulos (activos, mantenimientos, usuarios, etc.).
-/// </summary>
+
 public class Estado : EntidadBase
 {
     [NotMapped]

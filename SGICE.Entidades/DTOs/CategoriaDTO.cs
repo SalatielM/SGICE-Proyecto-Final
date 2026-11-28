@@ -1,8 +1,8 @@
 namespace SGICE.Entidades.DTOs;
 
-/// <summary>
+
 /// DTO para la visualización de categorías de activos.
-/// </summary>
+
 public class CategoriaDTO
 {
     public int IdCategoria { get; set; }

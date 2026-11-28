@@ -74,11 +74,11 @@ public partial class FrmReportes : Form
         }
         catch (NegocioExcepcion ex)
         {
-            MessageBox.Show(ex.Message, "Validación de Reporte", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            MessageBox.Show(ExcepcionHelper.ObtenerMensajeDetallado(ex), "Validación de Reporte", MessageBoxButtons.OK, MessageBoxIcon.Warning);
         }
         catch (Exception ex)
         {
-            MessageBox.Show($"Error al generar el reporte '{tipo}': {ex.Message}", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            MessageBox.Show($"Error al generar el reporte '{tipo}': {ExcepcionHelper.ObtenerMensajeDetallado(ex)}", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
         }
         finally
         {
@@ -115,7 +115,7 @@ public partial class FrmReportes : Form
             }
             catch (Exception ex)
             {
-                MessageBox.Show($"Error al exportar archivo: {ex.Message}", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                MessageBox.Show($"Error al exportar archivo: {ExcepcionHelper.ObtenerMensajeDetallado(ex)}", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         }
     }

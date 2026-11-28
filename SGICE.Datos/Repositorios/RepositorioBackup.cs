@@ -5,9 +5,9 @@ using SGICE.Entidades;
 
 namespace SGICE.Datos.Repositorios;
 
-/// <summary>
+
 /// Repositorio para la creación, registro y restauración de copias de seguridad de la base de datos.
-/// </summary>
+
 public class RepositorioBackup
 {
     private readonly AppDbContext _context;

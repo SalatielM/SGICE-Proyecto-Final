@@ -1,8 +1,8 @@
 namespace SGICE.Entidades.Enums;
 
-/// <summary>
+
 /// Categorías o tipos de estado configurados en el sistema.
-/// </summary>
+
 public enum TipoEstadoEnum
 {
     EstadoGenerico = 1,

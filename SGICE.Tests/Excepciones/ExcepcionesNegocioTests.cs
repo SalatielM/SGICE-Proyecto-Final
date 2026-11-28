@@ -3,11 +3,11 @@ using Xunit;
 
 namespace SGICE.Tests.Excepciones;
 
-/// <summary>
+
 /// Pruebas unitarias para la jerarquía de excepciones de negocio del sistema SGICE:
 /// <see cref="NegocioExcepcion"/>, <see cref="ValidacionNegocioExcepcion"/>,
 /// <see cref="ReglaNegocioExcepcion"/> y <see cref="EntidadNoEncontradaNegocioExcepcion"/>.
-/// </summary>
+
 public class ExcepcionesNegocioTests
 {
     [Fact]

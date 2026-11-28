@@ -4,10 +4,9 @@ using SGICE.Entidades.Enums;
 
 namespace SGICE.Datos;
 
-/// <summary>
-/// Contexto de Entity Framework Core para el sistema SGICE.
-/// Conecta con la base de datos SQL Server Express (PSGestionActivosDB).
-/// </summary>
+
+
+
 public class AppDbContext : DbContext
 {
     public const string CadenaConexionPredeterminada = 
@@ -62,10 +61,10 @@ public class AppDbContext : DbContext
         if (!optionsBuilder.IsConfigured)
         {
             optionsBuilder.UseSqlServer(CadenaConexionPredeterminada, sqlOptions =>
-            {
-                sqlOptions.CommandTimeout(60);
-                sqlOptions.EnableRetryOnFailure(3);
-            });
+     {
+            sqlOptions.CommandTimeout(60);
+ //              sqlOptions.EnableRetryOnFailure(3);
+          });
         }
     }
 

@@ -1,8 +1,8 @@
 namespace SGICE.Entidades.DTOs;
 
-/// <summary>
+
 /// DTO para el detalle de activo reportado en solicitud de mantenimiento.
-/// </summary>
+
 public class DetalleSolicitudMantenimientoDTO
 {
     public int ActivoFisicoId { get; set; }

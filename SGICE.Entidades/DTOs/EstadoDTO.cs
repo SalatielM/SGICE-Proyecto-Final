@@ -1,8 +1,8 @@
 namespace SGICE.Entidades.DTOs;
 
-/// <summary>
+
 /// DTO para información de estados del sistema.
-/// </summary>
+
 public class EstadoDTO
 {
     public int IdEstado { get; set; }

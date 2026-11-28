@@ -2,9 +2,9 @@ using System.ComponentModel.DataAnnotations.Schema;
 
 namespace SGICE.Entidades;
 
-/// <summary>
+
 /// Rol de seguridad asignable a los usuarios para control de acceso.
-/// </summary>
+
 public class Rol : EntidadBase
 {
     [NotMapped]

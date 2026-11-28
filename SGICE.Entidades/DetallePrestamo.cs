@@ -2,9 +2,9 @@ using System.ComponentModel.DataAnnotations.Schema;
 
 namespace SGICE.Entidades;
 
-/// <summary>
+
 /// Activo físico individual prestado en una orden de préstamo.
-/// </summary>
+
 public class DetallePrestamo : EntidadBase
 {
     [NotMapped]

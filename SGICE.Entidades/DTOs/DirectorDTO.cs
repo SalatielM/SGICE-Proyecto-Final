@@ -1,8 +1,8 @@
 namespace SGICE.Entidades.DTOs;
 
-/// <summary>
+
 /// DTO para directores de centro educativo.
-/// </summary>
+
 public class DirectorDTO
 {
     public int IdDirector { get; set; }

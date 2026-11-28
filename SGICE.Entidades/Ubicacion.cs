@@ -2,9 +2,9 @@ using System.ComponentModel.DataAnnotations.Schema;
 
 namespace SGICE.Entidades;
 
-/// <summary>
+
 /// Ubicación física (aula, oficina, laboratorio) dentro de un edificio.
-/// </summary>
+
 public class Ubicacion : EntidadBase
 {
     [NotMapped]

@@ -2,9 +2,9 @@ using System.ComponentModel.DataAnnotations.Schema;
 
 namespace SGICE.Entidades;
 
-/// <summary>
+
 /// Relación de muchos a muchos entre Rol y Permiso.
-/// </summary>
+
 public class RolPermiso : EntidadBase
 {
     [NotMapped]

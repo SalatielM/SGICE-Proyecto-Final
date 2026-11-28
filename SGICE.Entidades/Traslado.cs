@@ -3,9 +3,9 @@ using SGICE.Entidades.Enums;
 
 namespace SGICE.Entidades;
 
-/// <summary>
+
 /// Proceso de traslado y reubicación formal de activos entre aulas, edificios o ubicaciones.
-/// </summary>
+
 public class Traslado : EntidadBase
 {
     [NotMapped]

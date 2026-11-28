@@ -11,9 +11,9 @@ using SGICE.Negocio.Validaciones;
 
 namespace SGICE.Negocio.Catalogos;
 
-/// <summary>
+
 /// Gestiona proveedores comerciales con validación de RNC, teléfonos y correos.
-/// </summary>
+
 public class ProveedorServicios
 {
     private readonly AuditoriaServicios _auditoria = new();

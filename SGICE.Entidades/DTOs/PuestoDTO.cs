@@ -1,8 +1,8 @@
 namespace SGICE.Entidades.DTOs;
 
-/// <summary>
+
 /// DTO para puestos laborales.
-/// </summary>
+
 public class PuestoDTO
 {
     public int IdPuesto { get; set; }

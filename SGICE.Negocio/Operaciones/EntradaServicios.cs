@@ -12,21 +12,21 @@ using SGICE.Negocio.Validaciones;
 
 namespace SGICE.Negocio.Operaciones;
 
-/// <summary>
+
 /// Gestiona la lógica de negocio, validaciones y registro transaccional de ingresos o entradas de activos al centro educativo.
-/// </summary>
+
 public class EntradaServicios
 {
-    /// <summary>
+    
     /// Inicializa una nueva instancia de la clase <see cref="EntradaServicios"/>.
-    /// </summary>
+    
     public EntradaServicios()
     {
     }
 
-    /// <summary>
+    
     /// Valida un elemento individual del detalle de entrada comprobando identificador y rango de cantidad.
-    /// </summary>
+    
     /// <param name="activo">Detalle del activo a validar.</param>
     public void ValidarDetalle(DetalleEntradaDTO activo)
     {
@@ -37,17 +37,17 @@ public class EntradaServicios
         Validador.ValidarRangoPositivo(activo.Cantidad, 1, int.MaxValue, nameof(activo.Cantidad));
     }
 
-    /// <summary>
+    
     /// Determina si un catálogo de activo ya se encuentra registrado en el detalle temporal de entrada.
-    /// </summary>
+    
     private bool ExisteActivo(List<DetalleEntradaDTO> detalle, int activoId)
     {
         return detalle.Any(d => d.ActivoId == activoId);
     }
 
-    /// <summary>
+    
     /// Obtiene un ítem del detalle según su identificador de activo.
-    /// </summary>
+    
     private DetalleEntradaDTO ObtenerDetalle(List<DetalleEntradaDTO> detalle, int activoId)
     {
         var iActivo = detalle.FirstOrDefault(d => d.ActivoId == activoId);
@@ -58,9 +58,9 @@ public class EntradaServicios
         return iActivo;
     }
 
-    /// <summary>
+    
     /// Edita la cantidad de un activo en la lista de detalles de entrada.
-    /// </summary>
+    
     /// <param name="detalle">Lista de detalles de entrada.</param>
     /// <param name="activoId">Identificador del activo.</param>
     /// <param name="nuevaCantidad">Nueva cantidad a asignar.</param>
@@ -75,9 +75,9 @@ public class EntradaServicios
         iActivo.Cantidad = nuevaCantidad;
     }
 
-    /// <summary>
+    
     /// Agrega un nuevo ítem a la lista de detalles de entrada validando previamente su existencia y disponibilidad.
-    /// </summary>
+    
     /// <param name="detalle">Lista de detalles existente.</param>
     /// <param name="iActivo">Detalle del activo a incorporar.</param>
     public void AgregarDetalle(List<DetalleEntradaDTO> detalle, DetalleEntradaDTO iActivo)
@@ -99,9 +99,9 @@ public class EntradaServicios
         detalle.Add(iActivo);
     }
 
-    /// <summary>
+    
     /// Remueve un activo del detalle de entrada.
-    /// </summary>
+    
     /// <param name="detalle">Lista de detalles.</param>
     /// <param name="activoId">Identificador del activo a eliminar.</param>
     public void EliminarDetalle(List<DetalleEntradaDTO> detalle, int activoId)
@@ -113,9 +113,9 @@ public class EntradaServicios
         detalle.Remove(iActivo);
     }
 
-    /// <summary>
+    
     /// Valida las reglas de negocio de la cabecera y el conjunto de ítems de la entrada.
-    /// </summary>
+    
     private void ValidarEntrada(Entrada entrada, List<DetalleEntradaDTO> detalle, List<ActivoFisicoDTO> activoFisico)
     {
         if (entrada == null)
@@ -127,12 +127,14 @@ public class EntradaServicios
         if (activoFisico == null || activoFisico.Count == 0)
             throw new ReglaNegocioExcepcion("No existen activos físicos generados para registrar.");
 
+        Validador.ValidarRequerido(entrada.NoDocReferencia, "Número de Documento de Referencia");
+        entrada.NoDocReferencia = entrada.NoDocReferencia.Trim();
         Validador.ValidarLongitudMaxima(entrada.ObservacionEntrada, 300, nameof(entrada.ObservacionEntrada));
     }
 
-    /// <summary>
+    
     /// Genera el siguiente número consecutivo correlativo de entrada.
-    /// </summary>
+    
     /// <param name="ctx">Contexto de base de datos actual.</param>
     /// <returns>Número consecutivo siguiente.</returns>
     public int GenerarNumeroEntrada(AppDbContext ctx)
@@ -146,9 +148,9 @@ public class EntradaServicios
         return ultimoNumero + 1;
     }
 
-    /// <summary>
+    
     /// Genera el siguiente número consecutivo correlativo de entrada abriendo una nueva sesión de contexto.
-    /// </summary>
+    
     /// <returns>Número consecutivo siguiente.</returns>
     public int GenerarNumeroEntrada()
     {
@@ -156,10 +158,10 @@ public class EntradaServicios
         return GenerarNumeroEntrada(ctx);
     }
 
-    /// <summary>
+    
     /// Registra formalmente una entrada en base de datos de manera atómica transaccional,
     /// persistiendo cabecera, renglones de detalle, generación de activos físicos y auditoría.
-    /// </summary>
+    
     /// <param name="entrada">Cabecera de entrada.</param>
     /// <param name="detalle">Lista de detalles cuantitativos.</param>
     /// <param name="activoFisico">Lista de activos físicos con números de serie y etiquetas QR.</param>
@@ -176,8 +178,15 @@ public class EntradaServicios
         {
             ValidarEntrada(entrada, detalle, activoFisico);
 
+            string docRef = entrada.NoDocReferencia.ToLower();
+            if (ctx.Entrada.Any(e => e.NoDocReferencia.ToLower() == docRef))
+            {
+                throw new ReglaNegocioExcepcion($"Ya existe una entrada registrada con el número de documento '{entrada.NoDocReferencia}'.");
+            }
+
             entrada.NumEntrada = GenerarNumeroEntrada(ctx);
             entrada.FechaEntrada = DateTime.Now;
+            entrada.FechaRegistro = entrada.FechaEntrada;
             entrada.UsuarioRegistroId = SesionActual.Usuario?.Id ?? 1;
 
             var repoEntrada = new RepositorioGenerico<Entrada>(ctx);
@@ -185,23 +194,31 @@ public class EntradaServicios
             var repoActivoFisico = new RepositorioGenerico<ActivoFisico>(ctx);
 
             repoEntrada.Agregar(entrada);
-            ctx.SaveChanges();
+
+            var activosPorTipo = activoFisico
+                .GroupBy(a => a.ActivoId)
+                .ToDictionary(g => g.Key, g => g.ToList());
 
             foreach (var iActivo in detalle)
             {
-                var detalleRegistrado = RegistrarDetalleEntrada(repoDetalle, entrada, iActivo);
-                ctx.SaveChanges();
+                var activosDelDetalle = activosPorTipo.TryGetValue(iActivo.ActivoId, out var encontrados)
+                    ? encontrados
+                    : new List<ActivoFisicoDTO>();
 
-                var activosDelDetalle = activoFisico.Where(a => a.ActivoId == iActivo.ActivoId).ToList();
+                if (activosDelDetalle.Count == 0)
+                {
+                    throw new ReglaNegocioExcepcion($"No hay activos físicos generados para el activo '{iActivo.NombreActivo}'.");
+                }
+
+                iActivo.Cantidad = activosDelDetalle.Count;
+                var detalleRegistrado = RegistrarDetalleEntrada(repoDetalle, entrada, iActivo);
                 RegistrarActivosFisicos(repoActivoFisico, detalleRegistrado, activosDelDetalle);
             }
-
-            ctx.SaveChanges();
 
             string valoresNuevos = $"Fecha Entrada: {entrada.FechaEntrada}, No Entrada {entrada.NumEntrada}, Doc Referencia: {entrada.DocReferencia}, No Doc: {entrada.NoDocReferencia}, Obs: {entrada.ObservacionEntrada}";
 
             var auditoriaServicios = new AuditoriaServicios();
-            auditoriaServicios.Registrar("Entrada", entrada.Id, TipoAccionAuditoria.Crear, string.Empty, valoresNuevos);
+            auditoriaServicios.Registrar(ctx, "Entrada", entrada.Id, TipoAccionAuditoria.Crear, string.Empty, valoresNuevos);
 
             transaccion.Commit();
         }
@@ -213,13 +230,13 @@ public class EntradaServicios
         catch (Exception ex)
         {
             transaccion.Rollback();
-            throw new ReglaNegocioExcepcion("Error al registrar la transacción de entrada de activos.", ex);
+            throw new ReglaNegocioExcepcion(ExcepcionHelper.FormatearError("Error al registrar la transacción de entrada de activos.", ex), ex);
         }
     }
 
-    /// <summary>
+    
     /// Registra en el repositorio los activos físicos correspondientes a un detalle de entrada.
-    /// </summary>
+    
     private void RegistrarActivosFisicos(RepositorioGenerico<ActivoFisico> repoActivoFisico, DetalleEntrada detalle, List<ActivoFisicoDTO> activoFisico)
     {
         if (activoFisico == null)
@@ -247,9 +264,9 @@ public class EntradaServicios
         }
     }
 
-    /// <summary>
+    
     /// Persiste el detalle cuantitativo de la entrada.
-    /// </summary>
+    
     private DetalleEntrada RegistrarDetalleEntrada(RepositorioGenerico<DetalleEntrada> repoDetalle, Entrada entrada, DetalleEntradaDTO iActivo)
     {
         var detalle = new DetalleEntrada
@@ -262,9 +279,9 @@ public class EntradaServicios
         return detalle;
     }
 
-    /// <summary>
+    
     /// Genera la lista de activos físicos temporales en memoria para ser revisados o etiquetados antes del guardado definitivo.
-    /// </summary>
+    
     /// <param name="detalle">Detalle del activo con la cantidad solicitada.</param>
     /// <param name="activoEnMemoria">Lista acumulada actual de activos físicos en memoria.</param>
     /// <returns>Lista de activos físicos generados con código correlativo AF-XXXXXXX.</returns>
@@ -273,6 +290,7 @@ public class EntradaServicios
         if (detalle == null)
             throw new ValidacionNegocioExcepcion("El detalle de entrada es inválido.");
 
+        Validador.ValidarIdPositivo(detalle.ActivoId, nameof(detalle.ActivoId));
         Validador.ValidarRangoPositivo(detalle.Cantidad, 1, int.MaxValue, nameof(detalle.Cantidad));
 
         var estadoServicios = new EstadoServicios();
@@ -282,6 +300,19 @@ public class EntradaServicios
         var estadoDisponible = estadoServicios.ObtenerPorNombre("Disponible", TipoEstadoEnum.ActivoFisico);
         estadoServicios.ValidarEstado(estadoDisponible.IdEstado, TipoEstadoEnum.ActivoFisico);
 
+        using var ctx = new AppDbContext();
+        var activoCatalogo = ctx.Activo
+            .AsNoTracking()
+            .Include(a => a.SubCategoria)
+                .ThenInclude(s => s!.Categoria)
+            .Include(a => a.Marca)
+            .FirstOrDefault(a => a.Id == detalle.ActivoId);
+
+        if (activoCatalogo == null)
+        {
+            throw new EntidadNoEncontradaNegocioExcepcion(nameof(Activo), detalle.ActivoId);
+        }
+
         Ubicacion? almacenPrincipal = null;
         try
         {
@@ -289,7 +320,8 @@ public class EntradaServicios
         }
         catch
         {
-            almacenPrincipal = ubicacionServicios.ObtenerTodo().FirstOrDefault();
+            almacenPrincipal = ubicacionServicios.ObtenerTodo().FirstOrDefault(u => u.EstadoId == (int)EstadoGenerico.Activo)
+                ?? ubicacionServicios.ObtenerTodo().FirstOrDefault();
         }
 
         if (almacenPrincipal == null)
@@ -299,6 +331,21 @@ public class EntradaServicios
 
         ubicacionServicios.ValidarEstadoUbicacion(almacenPrincipal.Id);
 
+        var codigosExistentes = new HashSet<string>(
+            ctx.ActivoFisico.AsNoTracking().Select(af => af.CodEtiquetaQR),
+            StringComparer.OrdinalIgnoreCase);
+
+        if (activoEnMemoria != null)
+        {
+            foreach (var itemMem in activoEnMemoria)
+            {
+                if (!string.IsNullOrWhiteSpace(itemMem.CodEtiquetaQR))
+                {
+                    codigosExistentes.Add(itemMem.CodEtiquetaQR);
+                }
+            }
+        }
+
         int consecutivoDB = ObtenerUltimoIdActivoFisico();
         int maxMemoria = 0;
 
@@ -306,37 +353,51 @@ public class EntradaServicios
         {
             maxMemoria = activoEnMemoria.Max(a =>
             {
-                int num = 0;
-                int.TryParse(a.CodEtiquetaQR.Replace("AF-", string.Empty), out num);
+                int.TryParse(a.CodEtiquetaQR.Replace("AF-", string.Empty), out int num);
                 return num;
             });
         }
 
         int consecutivo = Math.Max(consecutivoDB, maxMemoria);
+        DateTime ahora = DateTime.Now;
 
         for (int i = 1; i <= detalle.Cantidad; i++)
         {
-            consecutivo++;
+            string codigo;
+            do
+            {
+                consecutivo++;
+                codigo = $"AF-{consecutivo:D7}";
+            } while (codigosExistentes.Contains(codigo));
+
+            codigosExistentes.Add(codigo);
 
             lista.Add(new ActivoFisicoDTO
             {
                 ActivoId = detalle.ActivoId,
-                Activo = detalle.NombreActivo,
-                CodEtiquetaQR = $"AF-{consecutivo:D7}",
+                Activo = activoCatalogo.Nombre,
+                CodEtiquetaQR = codigo,
                 NumSerie = string.Empty,
+                CategoriaId = activoCatalogo.SubCategoria?.CategoriaId ?? 0,
+                Categoria = activoCatalogo.SubCategoria?.Categoria?.Nombre ?? string.Empty,
+                SubCategoriaId = activoCatalogo.SubCategoriaId,
+                SubCategoria = activoCatalogo.SubCategoria?.Nombre ?? string.Empty,
+                MarcaId = activoCatalogo.MarcaId,
+                Marca = activoCatalogo.Marca?.Nombre ?? string.Empty,
                 UbicacionId = almacenPrincipal.Id,
                 Ubicacion = almacenPrincipal.Nombre,
-                EstadoId = (int)EstadoActivoFisico.Disponible,
-                Estado = "Disponible"
+                EstadoId = estadoDisponible.IdEstado,
+                Estado = estadoDisponible.Nombre,
+                FechaRegistro = ahora
             });
         }
 
         return lista;
     }
 
-    /// <summary>
+    
     /// Consulta el último ID numérico de activo físico registrado en la base de datos.
-    /// </summary>
+    
     private int ObtenerUltimoIdActivoFisico()
     {
         using var ctx = new AppDbContext();

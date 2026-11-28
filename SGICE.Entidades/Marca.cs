@@ -2,9 +2,9 @@ using System.ComponentModel.DataAnnotations.Schema;
 
 namespace SGICE.Entidades;
 
-/// <summary>
+
 /// Marca o fabricante del activo inmobiliario o equipo escolar.
-/// </summary>
+
 public class Marca : EntidadBase
 {
     [NotMapped]

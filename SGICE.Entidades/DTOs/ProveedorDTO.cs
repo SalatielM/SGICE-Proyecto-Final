@@ -1,8 +1,8 @@
 namespace SGICE.Entidades.DTOs;
 
-/// <summary>
+
 /// DTO para proveedores de bienes.
-/// </summary>
+
 public class ProveedorDTO
 {
     public int IdProveedor { get; set; }

@@ -2,9 +2,9 @@ using System.ComponentModel.DataAnnotations.Schema;
 
 namespace SGICE.Entidades;
 
-/// <summary>
+
 /// Edificio físico perteneciente a un centro educativo.
-/// </summary>
+
 public class Edificio : EntidadBase
 {
     [NotMapped]

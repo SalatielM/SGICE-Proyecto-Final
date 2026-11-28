@@ -1,9 +1,9 @@
 namespace SGICE.Datos.Excepciones;
 
-/// <summary>
-/// Excepción base para errores ocurridos en la capa de acceso a datos (DAL).
+
+/// Excepción base para errores ocurridos en la capa de acceso a datos .
 /// Provee manejo jerárquico de excepciones técnicas y de base de datos.
-/// </summary>
+
 public class DatosExcepcion : Exception
 {
     public DatosExcepcion(string mensaje) : base(mensaje)
@@ -15,9 +15,9 @@ public class DatosExcepcion : Exception
     }
 }
 
-/// <summary>
+
 /// Excepción lanzada cuando ocurre un conflicto de concurrencia al actualizar registros.
-/// </summary>
+
 public class ConcurrenciaDatosExcepcion : DatosExcepcion
 {
     public ConcurrenciaDatosExcepcion(string mensaje, Exception innerException) 
@@ -26,9 +26,9 @@ public class ConcurrenciaDatosExcepcion : DatosExcepcion
     }
 }
 
-/// <summary>
+
 /// Excepción lanzada cuando un registro solicitado no existe en la base de datos.
-/// </summary>
+
 public class RegistroNoEncontradoExcepcion : DatosExcepcion
 {
     public RegistroNoEncontradoExcepcion(string entidad, object id) 
@@ -37,9 +37,9 @@ public class RegistroNoEncontradoExcepcion : DatosExcepcion
     }
 }
 
-/// <summary>
+
 /// Excepción lanzada cuando falla una transacción explícita de base de datos.
-/// </summary>
+
 public class TransaccionDatosExcepcion : DatosExcepcion
 {
     public TransaccionDatosExcepcion(string operacion, Exception innerException) 

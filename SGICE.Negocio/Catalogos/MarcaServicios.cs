@@ -11,9 +11,9 @@ using SGICE.Negocio.Validaciones;
 
 namespace SGICE.Negocio.Catalogos;
 
-/// <summary>
+
 /// Provee servicios de administración para marcas de activos escolares.
-/// </summary>
+
 public class MarcaServicios
 {
     private readonly AuditoriaServicios _auditoria = new();

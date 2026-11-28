@@ -1,8 +1,8 @@
 namespace SGICE.Entidades.DTOs;
 
-/// <summary>
+
 /// DTO para edificios del centro.
-/// </summary>
+
 public class EdificioDTO
 {
     public int IdEdificio { get; set; }

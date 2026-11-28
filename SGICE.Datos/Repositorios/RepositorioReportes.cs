@@ -8,9 +8,9 @@ using SGICE.Entidades.Enums;
 
 namespace SGICE.Datos.Repositorios;
 
-/// <summary>
+
 /// Repositorio de consulta para generación y exportación de reportes tabulares (DataTable).
-/// </summary>
+
 public class RepositorioReportes
 {
     private readonly AppDbContext _context;
@@ -54,7 +54,11 @@ public class RepositorioReportes
     {
         var consulta = _context.ActivoFisico.AsNoTracking().AsQueryable();
 
-        if (filtros.FechaDesde.HasValue) consulta = consulta.Where(af => af.FechaRegistro >= filtros.FechaDesde.Value);
+        if (filtros.FechaDesde.HasValue)
+        {
+            var fechaDesde = filtros.FechaDesde.Value.Date;
+            consulta = consulta.Where(af => af.FechaRegistro >= fechaDesde);
+        }
         if (filtros.FechaHasta.HasValue)
         {
             var fechaHasta = filtros.FechaHasta.Value.Date.AddDays(1);
@@ -62,7 +66,7 @@ public class RepositorioReportes
         }
         if (filtros.ActivoId.HasValue) consulta = consulta.Where(af => af.ActivoId == filtros.ActivoId.Value);
         if (filtros.MarcaId.HasValue) consulta = consulta.Where(af => af.Activo != null && af.Activo.MarcaId == filtros.MarcaId.Value);
-        if (filtros.CategoriaId.HasValue) consulta = consulta.Where(af => af.Activo != null && af.Activo.SubCategoriaId == filtros.CategoriaId.Value);
+        if (filtros.CategoriaId.HasValue) consulta = consulta.Where(af => af.Activo != null && af.Activo.SubCategoria != null && af.Activo.SubCategoria.CategoriaId == filtros.CategoriaId.Value);
         if (filtros.UbicacionId.HasValue) consulta = consulta.Where(af => af.UbicacionId == filtros.UbicacionId.Value);
         if (filtros.EstadoActivoFisicoId.HasValue) consulta = consulta.Where(af => af.EstadoId == filtros.EstadoActivoFisicoId.Value);
         if (filtros.PersonalId.HasValue) consulta = consulta.Where(af => af.Activo != null && af.Activo.PersonalEncargadoId == filtros.PersonalId.Value);

@@ -3,9 +3,9 @@ using SGICE.Entidades.Enums;
 
 namespace SGICE.Entidades;
 
-/// <summary>
+
 /// Registro de recepción o ingreso de bienes al centro educativo.
-/// </summary>
+
 public class Entrada : EntidadBase
 {
     [NotMapped]

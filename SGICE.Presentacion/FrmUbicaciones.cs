@@ -14,6 +14,8 @@ public partial class FrmUbicaciones : Form
     public FrmUbicaciones()
     {
         InitializeComponent();
+        Activated += (_, _) => CargarComboEdificios();
+        VisibleChanged += (_, _) => { if (Visible) CargarComboEdificios(); };
     }
 
     private void FrmUbicaciones_Load(object? sender, EventArgs e)
@@ -26,14 +28,19 @@ public partial class FrmUbicaciones : Form
     {
         try
         {
+            object? edificioSel = cmbEdificio.SelectedValue;
             var edificios = _edificioServicio.ObtenerTodos().ToList();
             cmbEdificio.DataSource = edificios;
             cmbEdificio.DisplayMember = "Nombre";
             cmbEdificio.ValueMember = "Id";
+            if (edificioSel is int eId && edificios.Any(x => x.Id == eId))
+            {
+                cmbEdificio.SelectedValue = eId;
+            }
         }
         catch (Exception ex)
         {
-            MessageBox.Show($"Error al cargar edificios: {ex.Message}", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            MessageBox.Show($"Error al cargar edificios: {ExcepcionHelper.ObtenerMensajeDetallado(ex)}", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
         }
     }
 
@@ -78,7 +85,7 @@ public partial class FrmUbicaciones : Form
         }
         catch (Exception ex)
         {
-            MessageBox.Show($"Error al cargar ubicaciones: {ex.Message}", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            MessageBox.Show($"Error al cargar ubicaciones: {ExcepcionHelper.ObtenerMensajeDetallado(ex)}", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
         }
     }
 
@@ -187,11 +194,11 @@ public partial class FrmUbicaciones : Form
         }
         catch (NegocioExcepcion ex)
         {
-            MessageBox.Show(ex.Message, "Validación de Negocio", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            MessageBox.Show(ExcepcionHelper.ObtenerMensajeDetallado(ex), "Validación de Negocio", MessageBoxButtons.OK, MessageBoxIcon.Warning);
         }
         catch (Exception ex)
         {
-            MessageBox.Show($"Error al guardar ubicación: {ex.Message}", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            MessageBox.Show($"Error al guardar ubicación: {ExcepcionHelper.ObtenerMensajeDetallado(ex)}", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
         }
     }
 

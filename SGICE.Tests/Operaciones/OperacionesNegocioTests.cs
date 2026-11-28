@@ -5,10 +5,10 @@ using Xunit;
 
 namespace SGICE.Tests.Operaciones;
 
-/// <summary>
+
 /// Pruebas unitarias para las reglas de negocio de operaciones transaccionales:
 /// traslados entre ubicaciones, validación de detalles de entradas y formato de código QR.
-/// </summary>
+
 public class OperacionesNegocioTests
 {
     private readonly TrasladoServicios _trasladoServicios = new();

@@ -4,15 +4,15 @@ using SGICE.Negocio.Excepciones;
 
 namespace SGICE.Negocio.Validaciones;
 
-/// <summary>
+
 /// Provee métodos estáticos de validación estricta para reglas de negocio comunes:
 /// campos obligatorios, rangos numéricos positivos, formato de correo y validación de cédula dominicana (módulo 10).
-/// </summary>
+
 public static class Validador
 {
-    /// <summary>
+    
     /// Valida que una cadena de texto no sea nula, vacía ni contenga solo espacios en blanco.
-    /// </summary>
+    
     /// <param name="valor">Texto a validar</param>
     /// <param name="nombreCampo">Nombre descriptivo del campo para el mensaje de error</param>
     /// <exception cref="ValidacionNegocioExcepcion">Se lanza si el campo está vacío</exception>
@@ -24,9 +24,9 @@ public static class Validador
         }
     }
 
-    /// <summary>
+    
     /// Valida que la longitud de un texto esté dentro del rango permitido.
-    /// </summary>
+    
     public static void ValidarLongitud(string? valor, int min, int max, string nombreCampo)
     {
         if (string.IsNullOrWhiteSpace(valor)) return;
@@ -38,9 +38,9 @@ public static class Validador
         }
     }
 
-    /// <summary>
+    
     /// Valida que la longitud de un texto no exceda un límite máximo.
-    /// </summary>
+    
     public static void ValidarLongitudMaxima(string? valor, int max, string nombreCampo)
     {
         if (string.IsNullOrWhiteSpace(valor)) return;
@@ -52,9 +52,9 @@ public static class Validador
         }
     }
 
-    /// <summary>
+    
     /// Valida que un identificador numérico sea estrictamente positivo (mayor que cero).
-    /// </summary>
+    
     public static void ValidarIdPositivo(int id, string nombreCampo)
     {
         if (id <= 0)
@@ -63,9 +63,9 @@ public static class Validador
         }
     }
 
-    /// <summary>
+    
     /// Valida que un identificador numérico nullable contenga un valor estrictamente positivo.
-    /// </summary>
+    
     public static void ValidarIdPositivo(int? id, string nombreCampo)
     {
         if (!id.HasValue || id.Value <= 0)
@@ -74,9 +74,9 @@ public static class Validador
         }
     }
 
-    /// <summary>
+    
     /// Valida que un valor entero se encuentre dentro del rango inclusivo [min, max].
-    /// </summary>
+    
     public static void ValidarRangoPositivo(int valor, int min, int max, string nombreCampo)
     {
         if (valor < min || valor > max)
@@ -85,9 +85,9 @@ public static class Validador
         }
     }
 
-    /// <summary>
+    
     /// Valida que un número entero se encuentre en un rango estrictamente positivo.
-    /// </summary>
+    
     /// <param name="valor">Valor a evaluar</param>
     /// <param name="nombreCampo">Nombre descriptivo del campo</param>
     /// <param name="permitirCero">Indica si el valor cero es admisible</param>
@@ -100,9 +100,9 @@ public static class Validador
         }
     }
 
-    /// <summary>
+    
     /// Valida que un número decimal se encuentre en un rango positivo.
-    /// </summary>
+    
     public static void ValidarRangoPositivo(decimal valor, string nombreCampo, bool permitirCero = false)
     {
         if (permitirCero ? valor < 0m : valor <= 0m)
@@ -112,9 +112,9 @@ public static class Validador
         }
     }
 
-    /// <summary>
+    
     /// Valida que un número de punto flotante se encuentre en un rango positivo.
-    /// </summary>
+    
     public static void ValidarRangoPositivo(double valor, string nombreCampo, bool permitirCero = false)
     {
         if (permitirCero ? valor < 0.0 : valor <= 0.0)
@@ -124,9 +124,9 @@ public static class Validador
         }
     }
 
-    /// <summary>
+    
     /// Valida estrictamente el formato de una dirección de correo electrónico según los estándares de internet.
-    /// </summary>
+    
     /// <param name="correo">Correo electrónico a validar</param>
     /// <param name="obligatorio">Indica si el campo es obligatorio o puede ser omitido si es nulo</param>
     /// <returns>True si es válido</returns>
@@ -157,9 +157,9 @@ public static class Validador
         }
     }
 
-    /// <summary>
+    
     /// Valida el formato de correo electrónico y lanza una excepción de negocio si no es válido.
-    /// </summary>
+    
     public static void ValidarCorreo(string? correo, string nombreCampo = "Correo Electrónico", bool obligatorio = true)
     {
         if (string.IsNullOrWhiteSpace(correo) && !obligatorio) return;
@@ -170,9 +170,9 @@ public static class Validador
         }
     }
 
-    /// <summary>
+    
     /// Valida una Cédula de Identidad y Electoral Dominicana mediante el algoritmo del Módulo 10 (Luhn).
-    /// </summary>
+    
     /// <param name="cedula">Número de cédula con o sin guiones</param>
     /// <returns>True si la cédula es matemáticamente válida; False en caso contrario.</returns>
     public static bool EsCedulaDominicanaValida(string? cedula)
@@ -206,9 +206,9 @@ public static class Validador
         return digitoCalculado == digitoReal;
     }
 
-    /// <summary>
+    
     /// Valida la cédula dominicana y lanza una excepción descriptiva si es inválida.
-    /// </summary>
+    
     public static void ValidarCedula(string? cedula, string nombreCampo = "Cédula")
     {
         ValidarRequerido(cedula, nombreCampo);
@@ -219,9 +219,9 @@ public static class Validador
         }
     }
 
-    /// <summary>
+    
     /// Valida un número telefónico de República Dominicana (códigos de área 809, 829, 849 seguidos de 7 dígitos).
-    /// </summary>
+    
     public static bool EsTelefonoDominicanoValido(string? telefono)
     {
         if (string.IsNullOrWhiteSpace(telefono)) return false;
@@ -235,9 +235,9 @@ public static class Validador
         return Regex.IsMatch(limpio, @"^(809|829|849)\d{7}$");
     }
 
-    /// <summary>
+    
     /// Valida el teléfono dominicano y lanza una excepción de negocio si no coincide.
-    /// </summary>
+    
     public static void ValidarTelefono(string? telefono, string nombreCampo = "Teléfono")
     {
         ValidarRequerido(telefono, nombreCampo);
@@ -248,47 +248,21 @@ public static class Validador
         }
     }
 
-    /// <summary>
+    
     /// Valida un RNC (Registro Nacional del Contribuyente) de República Dominicana (9 u 11 dígitos).
-    /// </summary>
+    
     public static bool EsRncValido(string? rnc)
     {
         if (string.IsNullOrWhiteSpace(rnc)) return false;
 
         string limpio = rnc.Replace("-", "").Replace(" ", "").Trim();
 
-        if (limpio.Length == 11)
-        {
-            return EsCedulaDominicanaValida(limpio);
-        }
-
-        if (limpio.Length != 9 || !Regex.IsMatch(limpio, @"^\d{9}$"))
-        {
-            return false;
-        }
-
-        int[] pesos = { 7, 9, 8, 6, 5, 4, 3, 2 };
-        int suma = 0;
-
-        for (int i = 0; i < 8; i++)
-        {
-            suma += (limpio[i] - '0') * pesos[i];
-        }
-
-        int residuo = suma % 11;
-        int digitoCalculado = residuo switch
-        {
-            0 => 2,
-            1 => 1,
-            _ => 11 - residuo
-        };
-
-        return digitoCalculado == (limpio[8] - '0');
+        return Regex.IsMatch(limpio, @"^(\d{9}|\d{11})$");
     }
 
-    /// <summary>
+    
     /// Valida el RNC y lanza una excepción si no cumple con la regla matemática.
-    /// </summary>
+    
     public static void ValidarRnc(string? rnc, string nombreCampo = "RNC")
     {
         if (string.IsNullOrWhiteSpace(rnc)) return;

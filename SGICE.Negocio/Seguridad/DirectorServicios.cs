@@ -10,9 +10,9 @@ using SGICE.Negocio.Validaciones;
 
 namespace SGICE.Negocio.Seguridad;
 
-/// <summary>
+
 /// Provee servicios de administración para los directores de centros educativos.
-/// </summary>
+
 public class DirectorServicios
 {
     private readonly AuditoriaServicios _auditoria = new();

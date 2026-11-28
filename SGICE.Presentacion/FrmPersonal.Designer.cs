@@ -18,8 +18,8 @@ partial class FrmPersonal
     private void InitializeComponent()
     {
         components = new System.ComponentModel.Container();
-        DataGridViewCellStyle dgvHeaderStyle = new DataGridViewCellStyle();
-        DataGridViewCellStyle dgvCellStyle = new DataGridViewCellStyle();
+        DataGridViewCellStyle dataGridViewCellStyle1 = new DataGridViewCellStyle();
+        DataGridViewCellStyle dataGridViewCellStyle2 = new DataGridViewCellStyle();
         errorProvider = new ErrorProvider(components);
         pnlTop = new Panel();
         lblTitulo = new Label();
@@ -70,8 +70,9 @@ partial class FrmPersonal
         pnlTop.Controls.Add(lblTitulo);
         pnlTop.Dock = DockStyle.Top;
         pnlTop.Location = new Point(0, 0);
+        pnlTop.Margin = new Padding(3, 4, 3, 4);
         pnlTop.Name = "pnlTop";
-        pnlTop.Size = new Size(1000, 32);
+        pnlTop.Size = new Size(1143, 43);
         pnlTop.TabIndex = 0;
         // 
         // lblTitulo
@@ -81,7 +82,7 @@ partial class FrmPersonal
         lblTitulo.ForeColor = Color.Black;
         lblTitulo.Location = new Point(0, 0);
         lblTitulo.Name = "lblTitulo";
-        lblTitulo.Size = new Size(1000, 32);
+        lblTitulo.Size = new Size(1143, 43);
         lblTitulo.TabIndex = 0;
         lblTitulo.Text = "REGISTRO DE PERSONAL ESCOLAR";
         lblTitulo.TextAlign = ContentAlignment.MiddleCenter;
@@ -92,10 +93,11 @@ partial class FrmPersonal
         pnlFiltro.Controls.Add(txtBuscar);
         pnlFiltro.Controls.Add(btnBuscar);
         pnlFiltro.Dock = DockStyle.Top;
-        pnlFiltro.Location = new Point(0, 32);
+        pnlFiltro.Location = new Point(0, 43);
+        pnlFiltro.Margin = new Padding(3, 4, 3, 4);
         pnlFiltro.Name = "pnlFiltro";
-        pnlFiltro.Padding = new Padding(8, 6, 8, 4);
-        pnlFiltro.Size = new Size(1000, 36);
+        pnlFiltro.Padding = new Padding(9, 8, 9, 5);
+        pnlFiltro.Size = new Size(1143, 48);
         pnlFiltro.TabIndex = 1;
         // 
         // txtBuscar
@@ -103,11 +105,12 @@ partial class FrmPersonal
         txtBuscar.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
         txtBuscar.BackColor = SystemColors.Window;
         txtBuscar.BorderStyle = BorderStyle.FixedSingle;
-        txtBuscar.Font = new Font("Segoe UI", 9F, FontStyle.Regular);
-        txtBuscar.Location = new Point(8, 7);
+        txtBuscar.Font = new Font("Segoe UI", 9F);
+        txtBuscar.Location = new Point(9, 9);
+        txtBuscar.Margin = new Padding(3, 4, 3, 4);
         txtBuscar.Name = "txtBuscar";
         txtBuscar.PlaceholderText = "Buscar...";
-        txtBuscar.Size = new Size(948, 23);
+        txtBuscar.Size = new Size(1083, 27);
         txtBuscar.TabIndex = 0;
         txtBuscar.TextChanged += TxtBuscar_TextChanged;
         // 
@@ -115,12 +118,12 @@ partial class FrmPersonal
         // 
         btnBuscar.Anchor = AnchorStyles.Top | AnchorStyles.Right;
         btnBuscar.BackColor = SystemColors.Control;
-        btnBuscar.FlatStyle = FlatStyle.Standard;
         btnBuscar.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
         btnBuscar.ForeColor = Color.Black;
-        btnBuscar.Location = new Point(962, 6);
+        btnBuscar.Location = new Point(1099, 8);
+        btnBuscar.Margin = new Padding(3, 4, 3, 4);
         btnBuscar.Name = "btnBuscar";
-        btnBuscar.Size = new Size(30, 24);
+        btnBuscar.Size = new Size(34, 32);
         btnBuscar.TabIndex = 1;
         btnBuscar.Text = "🔍";
         btnBuscar.UseVisualStyleBackColor = true;
@@ -131,10 +134,11 @@ partial class FrmPersonal
         pnlDatosContainer.BackColor = SystemColors.Control;
         pnlDatosContainer.Controls.Add(grpDatos);
         pnlDatosContainer.Dock = DockStyle.Top;
-        pnlDatosContainer.Location = new Point(0, 68);
+        pnlDatosContainer.Location = new Point(0, 91);
+        pnlDatosContainer.Margin = new Padding(3, 4, 3, 4);
         pnlDatosContainer.Name = "pnlDatosContainer";
-        pnlDatosContainer.Padding = new Padding(8, 2, 8, 2);
-        pnlDatosContainer.Size = new Size(1000, 98);
+        pnlDatosContainer.Padding = new Padding(9, 3, 9, 3);
+        pnlDatosContainer.Size = new Size(1143, 131);
         pnlDatosContainer.TabIndex = 2;
         // 
         // grpDatos
@@ -157,9 +161,11 @@ partial class FrmPersonal
         grpDatos.Dock = DockStyle.Fill;
         grpDatos.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
         grpDatos.ForeColor = Color.Black;
-        grpDatos.Location = new Point(8, 2);
+        grpDatos.Location = new Point(9, 3);
+        grpDatos.Margin = new Padding(3, 4, 3, 4);
         grpDatos.Name = "grpDatos";
-        grpDatos.Size = new Size(984, 94);
+        grpDatos.Padding = new Padding(3, 4, 3, 4);
+        grpDatos.Size = new Size(1125, 125);
         grpDatos.TabIndex = 0;
         grpDatos.TabStop = false;
         grpDatos.Text = "Datos del Personal";
@@ -169,9 +175,9 @@ partial class FrmPersonal
         lblCodigo.AutoSize = true;
         lblCodigo.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
         lblCodigo.ForeColor = Color.Black;
-        lblCodigo.Location = new Point(12, 26);
+        lblCodigo.Location = new Point(14, 35);
         lblCodigo.Name = "lblCodigo";
-        lblCodigo.Size = new Size(51, 15);
+        lblCodigo.Size = new Size(62, 20);
         lblCodigo.TabIndex = 0;
         lblCodigo.Text = "Código:";
         // 
@@ -179,11 +185,12 @@ partial class FrmPersonal
         // 
         txtCodigo.BackColor = SystemColors.Window;
         txtCodigo.BorderStyle = BorderStyle.FixedSingle;
-        txtCodigo.Font = new Font("Segoe UI", 9F, FontStyle.Regular);
-        txtCodigo.Location = new Point(80, 23);
+        txtCodigo.Font = new Font("Segoe UI", 9F);
+        txtCodigo.Location = new Point(91, 31);
+        txtCodigo.Margin = new Padding(3, 4, 3, 4);
         txtCodigo.Name = "txtCodigo";
         txtCodigo.PlaceholderText = "EMP-001";
-        txtCodigo.Size = new Size(110, 23);
+        txtCodigo.Size = new Size(125, 27);
         txtCodigo.TabIndex = 1;
         // 
         // lblNombre
@@ -191,9 +198,9 @@ partial class FrmPersonal
         lblNombre.AutoSize = true;
         lblNombre.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
         lblNombre.ForeColor = Color.Black;
-        lblNombre.Location = new Point(204, 26);
+        lblNombre.Location = new Point(233, 35);
         lblNombre.Name = "lblNombre";
-        lblNombre.Size = new Size(57, 15);
+        lblNombre.Size = new Size(71, 20);
         lblNombre.TabIndex = 2;
         lblNombre.Text = "Nombre:";
         // 
@@ -201,10 +208,11 @@ partial class FrmPersonal
         // 
         txtNombre.BackColor = SystemColors.Window;
         txtNombre.BorderStyle = BorderStyle.FixedSingle;
-        txtNombre.Font = new Font("Segoe UI", 9F, FontStyle.Regular);
-        txtNombre.Location = new Point(267, 23);
+        txtNombre.Font = new Font("Segoe UI", 9F);
+        txtNombre.Location = new Point(305, 31);
+        txtNombre.Margin = new Padding(3, 4, 3, 4);
         txtNombre.Name = "txtNombre";
-        txtNombre.Size = new Size(190, 23);
+        txtNombre.Size = new Size(217, 27);
         txtNombre.TabIndex = 3;
         // 
         // lblApellido
@@ -212,9 +220,9 @@ partial class FrmPersonal
         lblApellido.AutoSize = true;
         lblApellido.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
         lblApellido.ForeColor = Color.Black;
-        lblApellido.Location = new Point(470, 26);
+        lblApellido.Location = new Point(537, 35);
         lblApellido.Name = "lblApellido";
-        lblApellido.Size = new Size(57, 15);
+        lblApellido.Size = new Size(71, 20);
         lblApellido.TabIndex = 4;
         lblApellido.Text = "Apellido:";
         // 
@@ -222,10 +230,11 @@ partial class FrmPersonal
         // 
         txtApellido.BackColor = SystemColors.Window;
         txtApellido.BorderStyle = BorderStyle.FixedSingle;
-        txtApellido.Font = new Font("Segoe UI", 9F, FontStyle.Regular);
-        txtApellido.Location = new Point(533, 23);
+        txtApellido.Font = new Font("Segoe UI", 9F);
+        txtApellido.Location = new Point(609, 31);
+        txtApellido.Margin = new Padding(3, 4, 3, 4);
         txtApellido.Name = "txtApellido";
-        txtApellido.Size = new Size(190, 23);
+        txtApellido.Size = new Size(217, 27);
         txtApellido.TabIndex = 5;
         // 
         // lblCedula
@@ -233,9 +242,9 @@ partial class FrmPersonal
         lblCedula.AutoSize = true;
         lblCedula.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
         lblCedula.ForeColor = Color.Black;
-        lblCedula.Location = new Point(736, 26);
+        lblCedula.Location = new Point(841, 35);
         lblCedula.Name = "lblCedula";
-        lblCedula.Size = new Size(49, 15);
+        lblCedula.Size = new Size(60, 20);
         lblCedula.TabIndex = 6;
         lblCedula.Text = "Cédula:";
         // 
@@ -244,21 +253,23 @@ partial class FrmPersonal
         txtCedula.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
         txtCedula.BackColor = SystemColors.Window;
         txtCedula.BorderStyle = BorderStyle.FixedSingle;
-        txtCedula.Font = new Font("Segoe UI", 9F, FontStyle.Regular);
-        txtCedula.Location = new Point(791, 23);
+        txtCedula.Font = new Font("Segoe UI", 9F);
+        txtCedula.Location = new Point(904, 31);
+        txtCedula.Margin = new Padding(3, 4, 3, 4);
         txtCedula.Name = "txtCedula";
         txtCedula.PlaceholderText = "001-0000000-0";
-        txtCedula.Size = new Size(179, 23);
+        txtCedula.Size = new Size(204, 27);
         txtCedula.TabIndex = 7;
+        txtCedula.TextChanged += txtCedula_TextChanged;
         // 
         // lblTelefono
         // 
         lblTelefono.AutoSize = true;
         lblTelefono.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
         lblTelefono.ForeColor = Color.Black;
-        lblTelefono.Location = new Point(12, 58);
+        lblTelefono.Location = new Point(14, 77);
         lblTelefono.Name = "lblTelefono";
-        lblTelefono.Size = new Size(60, 15);
+        lblTelefono.Size = new Size(74, 20);
         lblTelefono.TabIndex = 8;
         lblTelefono.Text = "Teléfono:";
         // 
@@ -266,11 +277,12 @@ partial class FrmPersonal
         // 
         txtTelefono.BackColor = SystemColors.Window;
         txtTelefono.BorderStyle = BorderStyle.FixedSingle;
-        txtTelefono.Font = new Font("Segoe UI", 9F, FontStyle.Regular);
-        txtTelefono.Location = new Point(80, 55);
+        txtTelefono.Font = new Font("Segoe UI", 9F);
+        txtTelefono.Location = new Point(91, 73);
+        txtTelefono.Margin = new Padding(3, 4, 3, 4);
         txtTelefono.Name = "txtTelefono";
         txtTelefono.PlaceholderText = "809-555-0100";
-        txtTelefono.Size = new Size(180, 23);
+        txtTelefono.Size = new Size(205, 27);
         txtTelefono.TabIndex = 9;
         // 
         // lblCorreo
@@ -278,9 +290,9 @@ partial class FrmPersonal
         lblCorreo.AutoSize = true;
         lblCorreo.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
         lblCorreo.ForeColor = Color.Black;
-        lblCorreo.Location = new Point(276, 58);
+        lblCorreo.Location = new Point(315, 77);
         lblCorreo.Name = "lblCorreo";
-        lblCorreo.Size = new Size(49, 15);
+        lblCorreo.Size = new Size(60, 20);
         lblCorreo.TabIndex = 10;
         lblCorreo.Text = "Correo:";
         // 
@@ -288,11 +300,12 @@ partial class FrmPersonal
         // 
         txtCorreo.BackColor = SystemColors.Window;
         txtCorreo.BorderStyle = BorderStyle.FixedSingle;
-        txtCorreo.Font = new Font("Segoe UI", 9F, FontStyle.Regular);
-        txtCorreo.Location = new Point(331, 55);
+        txtCorreo.Font = new Font("Segoe UI", 9F);
+        txtCorreo.Location = new Point(378, 73);
+        txtCorreo.Margin = new Padding(3, 4, 3, 4);
         txtCorreo.Name = "txtCorreo";
         txtCorreo.PlaceholderText = "docente@escuela.edu.do";
-        txtCorreo.Size = new Size(300, 23);
+        txtCorreo.Size = new Size(343, 27);
         txtCorreo.TabIndex = 11;
         // 
         // lblPuesto
@@ -300,9 +313,9 @@ partial class FrmPersonal
         lblPuesto.AutoSize = true;
         lblPuesto.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
         lblPuesto.ForeColor = Color.Black;
-        lblPuesto.Location = new Point(646, 58);
+        lblPuesto.Location = new Point(738, 77);
         lblPuesto.Name = "lblPuesto";
-        lblPuesto.Size = new Size(49, 15);
+        lblPuesto.Size = new Size(61, 20);
         lblPuesto.TabIndex = 12;
         lblPuesto.Text = "Puesto:";
         // 
@@ -311,11 +324,12 @@ partial class FrmPersonal
         cmbPuesto.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
         cmbPuesto.BackColor = SystemColors.Window;
         cmbPuesto.DropDownStyle = ComboBoxStyle.DropDownList;
-        cmbPuesto.Font = new Font("Segoe UI", 9F, FontStyle.Regular);
+        cmbPuesto.Font = new Font("Segoe UI", 9F);
         cmbPuesto.FormattingEnabled = true;
-        cmbPuesto.Location = new Point(701, 55);
+        cmbPuesto.Location = new Point(801, 73);
+        cmbPuesto.Margin = new Padding(3, 4, 3, 4);
         cmbPuesto.Name = "cmbPuesto";
-        cmbPuesto.Size = new Size(269, 23);
+        cmbPuesto.Size = new Size(307, 28);
         cmbPuesto.TabIndex = 13;
         // 
         // pnlAcciones
@@ -325,21 +339,22 @@ partial class FrmPersonal
         pnlAcciones.Controls.Add(btnGuardar);
         pnlAcciones.Controls.Add(btnCancelar);
         pnlAcciones.Dock = DockStyle.Top;
-        pnlAcciones.Location = new Point(0, 166);
+        pnlAcciones.Location = new Point(0, 222);
+        pnlAcciones.Margin = new Padding(3, 4, 3, 4);
         pnlAcciones.Name = "pnlAcciones";
-        pnlAcciones.Size = new Size(1000, 38);
+        pnlAcciones.Size = new Size(1143, 51);
         pnlAcciones.TabIndex = 3;
         // 
         // btnNuevo
         // 
         btnNuevo.Anchor = AnchorStyles.Top | AnchorStyles.Right;
         btnNuevo.BackColor = Color.FromArgb(224, 247, 250);
-        btnNuevo.FlatStyle = FlatStyle.Standard;
         btnNuevo.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
         btnNuevo.ForeColor = Color.Black;
-        btnNuevo.Location = new Point(665, 5);
+        btnNuevo.Location = new Point(760, 7);
+        btnNuevo.Margin = new Padding(3, 4, 3, 4);
         btnNuevo.Name = "btnNuevo";
-        btnNuevo.Size = new Size(105, 28);
+        btnNuevo.Size = new Size(120, 37);
         btnNuevo.TabIndex = 0;
         btnNuevo.Text = "Nuevo";
         btnNuevo.UseVisualStyleBackColor = false;
@@ -349,12 +364,12 @@ partial class FrmPersonal
         // 
         btnGuardar.Anchor = AnchorStyles.Top | AnchorStyles.Right;
         btnGuardar.BackColor = Color.FromArgb(232, 245, 233);
-        btnGuardar.FlatStyle = FlatStyle.Standard;
         btnGuardar.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
         btnGuardar.ForeColor = Color.Black;
-        btnGuardar.Location = new Point(776, 5);
+        btnGuardar.Location = new Point(887, 7);
+        btnGuardar.Margin = new Padding(3, 4, 3, 4);
         btnGuardar.Name = "btnGuardar";
-        btnGuardar.Size = new Size(105, 28);
+        btnGuardar.Size = new Size(120, 37);
         btnGuardar.TabIndex = 1;
         btnGuardar.Text = "Guardar";
         btnGuardar.UseVisualStyleBackColor = false;
@@ -364,12 +379,12 @@ partial class FrmPersonal
         // 
         btnCancelar.Anchor = AnchorStyles.Top | AnchorStyles.Right;
         btnCancelar.BackColor = Color.FromArgb(255, 235, 238);
-        btnCancelar.FlatStyle = FlatStyle.Standard;
         btnCancelar.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
         btnCancelar.ForeColor = Color.Black;
-        btnCancelar.Location = new Point(887, 5);
+        btnCancelar.Location = new Point(1014, 7);
+        btnCancelar.Margin = new Padding(3, 4, 3, 4);
         btnCancelar.Name = "btnCancelar";
-        btnCancelar.Size = new Size(105, 28);
+        btnCancelar.Size = new Size(120, 37);
         btnCancelar.TabIndex = 2;
         btnCancelar.Text = "Cancelar";
         btnCancelar.UseVisualStyleBackColor = false;
@@ -380,10 +395,11 @@ partial class FrmPersonal
         pnlListaContainer.BackColor = SystemColors.Control;
         pnlListaContainer.Controls.Add(grpLista);
         pnlListaContainer.Dock = DockStyle.Fill;
-        pnlListaContainer.Location = new Point(0, 204);
+        pnlListaContainer.Location = new Point(0, 273);
+        pnlListaContainer.Margin = new Padding(3, 4, 3, 4);
         pnlListaContainer.Name = "pnlListaContainer";
-        pnlListaContainer.Padding = new Padding(8, 2, 8, 8);
-        pnlListaContainer.Size = new Size(1000, 396);
+        pnlListaContainer.Padding = new Padding(9, 3, 9, 11);
+        pnlListaContainer.Size = new Size(1143, 527);
         pnlListaContainer.TabIndex = 4;
         // 
         // grpLista
@@ -393,10 +409,11 @@ partial class FrmPersonal
         grpLista.Dock = DockStyle.Fill;
         grpLista.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
         grpLista.ForeColor = Color.Black;
-        grpLista.Location = new Point(8, 2);
+        grpLista.Location = new Point(9, 3);
+        grpLista.Margin = new Padding(3, 4, 3, 4);
         grpLista.Name = "grpLista";
-        grpLista.Padding = new Padding(8);
-        grpLista.Size = new Size(984, 386);
+        grpLista.Padding = new Padding(9, 11, 9, 11);
+        grpLista.Size = new Size(1125, 513);
         grpLista.TabIndex = 0;
         grpLista.TabStop = false;
         grpLista.Text = "Lista de Personal Escolar";
@@ -408,49 +425,48 @@ partial class FrmPersonal
         dgvPersonal.AllowUserToResizeRows = false;
         dgvPersonal.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
         dgvPersonal.BackgroundColor = Color.White;
-        dgvPersonal.BorderStyle = BorderStyle.FixedSingle;
-        dgvHeaderStyle.Alignment = DataGridViewContentAlignment.MiddleLeft;
-        dgvHeaderStyle.BackColor = SystemColors.Control;
-        dgvHeaderStyle.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
-        dgvHeaderStyle.ForeColor = Color.Black;
-        dgvHeaderStyle.SelectionBackColor = SystemColors.Highlight;
-        dgvHeaderStyle.SelectionForeColor = SystemColors.HighlightText;
-        dgvHeaderStyle.WrapMode = DataGridViewTriState.True;
-        dgvPersonal.ColumnHeadersDefaultCellStyle = dgvHeaderStyle;
+        dataGridViewCellStyle1.Alignment = DataGridViewContentAlignment.MiddleLeft;
+        dataGridViewCellStyle1.BackColor = SystemColors.Control;
+        dataGridViewCellStyle1.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
+        dataGridViewCellStyle1.ForeColor = Color.Black;
+        dataGridViewCellStyle1.SelectionBackColor = SystemColors.Highlight;
+        dataGridViewCellStyle1.SelectionForeColor = SystemColors.HighlightText;
+        dataGridViewCellStyle1.WrapMode = DataGridViewTriState.True;
+        dgvPersonal.ColumnHeadersDefaultCellStyle = dataGridViewCellStyle1;
         dgvPersonal.ColumnHeadersHeight = 26;
-        dgvCellStyle.Alignment = DataGridViewContentAlignment.MiddleLeft;
-        dgvCellStyle.BackColor = SystemColors.Window;
-        dgvCellStyle.Font = new Font("Segoe UI", 9F, FontStyle.Regular);
-        dgvCellStyle.ForeColor = Color.Black;
-        dgvCellStyle.SelectionBackColor = SystemColors.Highlight;
-        dgvCellStyle.SelectionForeColor = SystemColors.HighlightText;
-        dgvCellStyle.WrapMode = DataGridViewTriState.False;
-        dgvPersonal.DefaultCellStyle = dgvCellStyle;
+        dataGridViewCellStyle2.Alignment = DataGridViewContentAlignment.MiddleLeft;
+        dataGridViewCellStyle2.BackColor = SystemColors.Window;
+        dataGridViewCellStyle2.Font = new Font("Segoe UI", 9F);
+        dataGridViewCellStyle2.ForeColor = Color.Black;
+        dataGridViewCellStyle2.SelectionBackColor = SystemColors.Highlight;
+        dataGridViewCellStyle2.SelectionForeColor = SystemColors.HighlightText;
+        dataGridViewCellStyle2.WrapMode = DataGridViewTriState.False;
+        dgvPersonal.DefaultCellStyle = dataGridViewCellStyle2;
         dgvPersonal.Dock = DockStyle.Fill;
-        dgvPersonal.EnableHeadersVisualStyles = true;
-        dgvPersonal.Location = new Point(8, 22);
+        dgvPersonal.Location = new Point(9, 31);
+        dgvPersonal.Margin = new Padding(3, 4, 3, 4);
         dgvPersonal.MultiSelect = false;
         dgvPersonal.Name = "dgvPersonal";
         dgvPersonal.ReadOnly = true;
-        dgvPersonal.RowHeadersVisible = true;
         dgvPersonal.RowHeadersWidth = 25;
         dgvPersonal.RowTemplate.Height = 24;
         dgvPersonal.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
-        dgvPersonal.Size = new Size(968, 356);
+        dgvPersonal.Size = new Size(1107, 471);
         dgvPersonal.TabIndex = 0;
         dgvPersonal.SelectionChanged += DgvPersonal_SelectionChanged;
         // 
         // FrmPersonal
         // 
-        AutoScaleDimensions = new SizeF(7F, 15F);
+        AutoScaleDimensions = new SizeF(8F, 20F);
         AutoScaleMode = AutoScaleMode.Font;
         BackColor = SystemColors.Control;
-        ClientSize = new Size(1000, 600);
+        ClientSize = new Size(1143, 800);
         Controls.Add(pnlListaContainer);
         Controls.Add(pnlAcciones);
         Controls.Add(pnlDatosContainer);
         Controls.Add(pnlFiltro);
         Controls.Add(pnlTop);
+        Margin = new Padding(3, 4, 3, 4);
         Name = "FrmPersonal";
         StartPosition = FormStartPosition.CenterScreen;
         Text = "Gestión de Personal Escolar";

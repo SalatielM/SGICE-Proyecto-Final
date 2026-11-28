@@ -11,9 +11,9 @@ using SGICE.Negocio.Validaciones;
 
 namespace SGICE.Negocio.Catalogos;
 
-/// <summary>
+
 /// Gestiona las categorías principales de activos.
-/// </summary>
+
 public class CategoriaServicios
 {
     private readonly AuditoriaServicios _auditoria = new();

@@ -10,9 +10,9 @@ using SGICE.Negocio.Validaciones;
 
 namespace SGICE.Negocio.Seguridad;
 
-/// <summary>
+
 /// Gestiona la administración de usuarios, autenticación, cambio de contraseñas y permisos.
-/// </summary>
+
 public class UsuarioServicios
 {
     private readonly SeguridadServicios _seguridad = new();
@@ -293,10 +293,32 @@ public class UsuarioServicios
         Validador.ValidarLongitud(usuario.Apellido, 2, 50, "Apellido");
 
         Validador.ValidarRequerido(usuario.NombreUsuario, "Nombre de Usuario");
-        Validador.ValidarLongitud(usuario.NombreUsuario, 3, 20, "Nombre de Usuario");
+        Validador.ValidarLongitud(usuario.NombreUsuario, 3, 10, "Nombre de Usuario");
 
         Validador.ValidarCedula(usuario.Cedula, "Cédula");
         Validador.ValidarTelefono(usuario.Telefono, "Teléfono");
         Validador.ValidarCorreo(usuario.Correo, "Correo Electrónico", obligatorio: false);
+    }
+
+    public void ActualizarClave(int idUsuario, string claveNueva)
+    {
+        Validador.ValidarRangoPositivo(idUsuario, "IdUsuario");
+        _seguridad.ValidarClave(claveNueva);
+
+        using var ctx = new AppDbContext();
+        var repo = new RepositorioGenerico<Usuario>(ctx);
+        var usuario = repo.ObtenerPorId(idUsuario);
+
+        if (usuario == null)
+        {
+            throw new EntidadNoEncontradaNegocioExcepcion(nameof(Usuario), idUsuario);
+        }
+
+        usuario.ClaveHash = _seguridad.GenerarHash(claveNueva);
+        usuario.FechaActualizacion = DateTime.Now;
+        usuario.UsuarioActualizacionId = SesionActual.Usuario.Id;
+
+        repo.Actualizar(usuario);
+        _auditoria.Registrar("Usuario", idUsuario, TipoAccionAuditoria.Actualizar, "Contraseña modificada", "Actualizada por administrador");
     }
 }

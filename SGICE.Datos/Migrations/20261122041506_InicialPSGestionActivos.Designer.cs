@@ -15,7 +15,7 @@ namespace SGICE.Datos.Migrations
     [Migration("20261122041506_InicialPSGestionActivos")]
     partial class InicialPSGestionActivos
     {
-        /// <inheritdoc />
+       
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
         {
 #pragma warning disable 612, 618

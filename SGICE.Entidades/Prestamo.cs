@@ -2,9 +2,9 @@ using System.ComponentModel.DataAnnotations.Schema;
 
 namespace SGICE.Entidades;
 
-/// <summary>
+
 /// Préstamo temporal de activos físicos a personal docente o administrativo.
-/// </summary>
+
 public class Prestamo : EntidadBase
 {
     [NotMapped]

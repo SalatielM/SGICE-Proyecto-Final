@@ -17,10 +17,19 @@ public partial class FrmTraslados : Form
 
     private readonly List<DetalleTrasladoDTO> _detalles = new();
     private List<ActivoFisicoDTO> _activosEnOrigen = new();
+    private bool _cargandoCombos;
+
+    private sealed class ComboItem
+    {
+        public int Id { get; init; }
+        public string Descripcion { get; init; } = string.Empty;
+    }
 
     public FrmTraslados()
     {
         InitializeComponent();
+        Activated += (_, _) => CargarCombos();
+        VisibleChanged += (_, _) => { if (Visible) CargarCombos(); };
     }
 
     private void FrmTraslados_Load(object? sender, EventArgs e)
@@ -32,57 +41,98 @@ public partial class FrmTraslados : Form
     {
         try
         {
+            _cargandoCombos = true;
+
+            object? origenSel = cmbOrigen.SelectedValue;
+            object? destinoSel = cmbDestino.SelectedValue;
+            object? directorSel = cmbDirector.SelectedValue;
+            object? tipoDocSel = cmbTipoDoc.SelectedItem;
+
             var ubicacionesOrigen = _ubicacionServicios.ObtenerTodos().ToList();
             cmbOrigen.DataSource = ubicacionesOrigen;
             cmbOrigen.DisplayMember = "Nombre";
             cmbOrigen.ValueMember = "Id";
+            if (origenSel is int oId && ubicacionesOrigen.Any(u => u.Id == oId))
+            {
+                cmbOrigen.SelectedValue = oId;
+            }
 
             var ubicacionesDestino = _ubicacionServicios.ObtenerTodos().ToList();
             cmbDestino.DataSource = ubicacionesDestino;
             cmbDestino.DisplayMember = "Nombre";
             cmbDestino.ValueMember = "Id";
+            if (destinoSel is int dId && ubicacionesDestino.Any(u => u.Id == dId))
+            {
+                cmbDestino.SelectedValue = dId;
+            }
 
             cmbTipoDoc.DataSource = Enum.GetValues<TipoDocAutorizacion>();
+            if (tipoDocSel is TipoDocAutorizacion td)
+            {
+                cmbTipoDoc.SelectedItem = td;
+            }
 
             var directores = _directorServicios.ObtenerActivos().ToList();
             if (!directores.Any()) directores = _directorServicios.ObtenerTodos().ToList();
             cmbDirector.DataSource = directores;
             cmbDirector.DisplayMember = "Nombre";
             cmbDirector.ValueMember = "Id";
+            if (directorSel is int dirId && directores.Any(d => d.Id == dirId))
+            {
+                cmbDirector.SelectedValue = dirId;
+            }
 
+            _cargandoCombos = false;
             ActualizarActivosPorOrigen();
         }
         catch (Exception ex)
         {
-            MessageBox.Show($"Error al cargar catálogos para traslados: {ex.Message}", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            _cargandoCombos = false;
+            MessageBox.Show($"Error al cargar catálogos para traslados: {ExcepcionHelper.ObtenerMensajeDetallado(ex)}", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
         }
     }
 
     private void CmbOrigen_SelectedIndexChanged(object? sender, EventArgs e)
     {
+        if (_cargandoCombos) return;
         ActualizarActivosPorOrigen();
     }
 
     private void ActualizarActivosPorOrigen()
     {
-        if (cmbOrigen.SelectedValue is int origenId && origenId > 0)
+        try
         {
-            try
-            {
-                var todosActivos = _activoFisicoServicios.Listar();
-                _activosEnOrigen = todosActivos
-                    .Where(a => a.UbicacionId == origenId && a.EstadoId == 1) // Estado Disponible
-                    .ToList();
+            var todosActivos = _activoFisicoServicios.Listar()
+                .Where(a => a.EstadoId == (int)EstadoActivoFisico.Disponible)
+                .OrderBy(a => a.CodEtiquetaQR)
+                .ToList();
 
-                cmbActivosDisponibles.DataSource = null;
-                cmbActivosDisponibles.DataSource = _activosEnOrigen;
-                cmbActivosDisponibles.DisplayMember = "CodEtiquetaQR";
-                cmbActivosDisponibles.ValueMember = "IdActivoFisico";
-            }
-            catch (Exception ex)
+            if (cmbOrigen.SelectedValue is int origenId && origenId > 0)
             {
-                MessageBox.Show($"Error al obtener activos de la ubicación seleccionada: {ex.Message}", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                var enOrigen = todosActivos.Where(a => a.UbicacionId == origenId).ToList();
+                _activosEnOrigen = enOrigen.Count > 0 ? enOrigen : todosActivos;
             }
+            else
+            {
+                _activosEnOrigen = todosActivos;
+            }
+
+            var items = _activosEnOrigen
+                .Select(a => new ComboItem
+                {
+                    Id = a.IdActivoFisico,
+                    Descripcion = $"{a.CodEtiquetaQR} - {a.Activo} ({a.Ubicacion})"
+                })
+                .ToList();
+
+            cmbActivosDisponibles.DataSource = null;
+            cmbActivosDisponibles.DataSource = items;
+            cmbActivosDisponibles.DisplayMember = nameof(ComboItem.Descripcion);
+            cmbActivosDisponibles.ValueMember = nameof(ComboItem.Id);
+        }
+        catch (Exception ex)
+        {
+            MessageBox.Show($"Error al obtener activos disponibles: {ExcepcionHelper.ObtenerMensajeDetallado(ex)}", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
         }
     }
 
@@ -112,9 +162,24 @@ public partial class FrmTraslados : Form
             return;
         }
 
-        if (cmbActivosDisponibles.SelectedItem is not ActivoFisicoDTO activoSeleccionado)
+        if (cmbActivosDisponibles.SelectedValue is not int activoFisicoId || activoFisicoId <= 0)
         {
             MessageBox.Show("No hay un activo físico seleccionado para agregar al traslado.", "Validación", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            return;
+        }
+
+        var activoSeleccionado = _activosEnOrigen.FirstOrDefault(a => a.IdActivoFisico == activoFisicoId);
+        if (activoSeleccionado == null)
+        {
+            MessageBox.Show("No se encontró el activo físico seleccionado.", "Validación", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            return;
+        }
+
+        int ubicacionActualId = activoSeleccionado.UbicacionId > 0 ? activoSeleccionado.UbicacionId : origenId;
+        if (ubicacionActualId == destinoId)
+        {
+            errorProvider.SetError(cmbDestino, "La ubicación de destino debe ser diferente a la ubicación actual del activo.");
+            MessageBox.Show("La ubicación actual del activo y la ubicación de destino no pueden ser iguales.", "Validación", MessageBoxButtons.OK, MessageBoxIcon.Warning);
             return;
         }
 
@@ -135,8 +200,8 @@ public partial class FrmTraslados : Form
             MarcaId = activoSeleccionado.MarcaId,
             Marca = activoSeleccionado.Marca,
             NumSerie = activoSeleccionado.NumSerie,
-            UbicacionActualId = origenId,
-            UbicacionActual = cmbOrigen.Text,
+            UbicacionActualId = ubicacionActualId,
+            UbicacionActual = !string.IsNullOrWhiteSpace(activoSeleccionado.Ubicacion) ? activoSeleccionado.Ubicacion : cmbOrigen.Text,
             UbicacionFinalId = destinoId,
             UbicacionFinal = cmbDestino.Text
         };
@@ -253,11 +318,11 @@ public partial class FrmTraslados : Form
         }
         catch (NegocioExcepcion ex)
         {
-            MessageBox.Show(ex.Message, "Validación de Regla de Negocio", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            MessageBox.Show(ExcepcionHelper.ObtenerMensajeDetallado(ex), "Validación de Regla de Negocio", MessageBoxButtons.OK, MessageBoxIcon.Warning);
         }
         catch (Exception ex)
         {
-            MessageBox.Show($"Error al procesar el traslado transaccional: {ex.Message}", "Error Crítico", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            MessageBox.Show($"Error al procesar el traslado transaccional: {ExcepcionHelper.ObtenerMensajeDetallado(ex)}", "Error Crítico", MessageBoxButtons.OK, MessageBoxIcon.Error);
         }
         finally
         {

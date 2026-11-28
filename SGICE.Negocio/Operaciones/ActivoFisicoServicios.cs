@@ -11,21 +11,21 @@ using SGICE.Negocio.Validaciones;
 
 namespace SGICE.Negocio.Operaciones;
 
-/// <summary>
+
 /// Provee la lógica de negocio, validaciones y consultas para la gestión integral de activos físicos individuales.
-/// </summary>
+
 public class ActivoFisicoServicios
 {
-    /// <summary>
+    
     /// Inicializa una nueva instancia de la clase <see cref="ActivoFisicoServicios"/>.
-    /// </summary>
+    
     public ActivoFisicoServicios()
     {
     }
 
-    /// <summary>
+    
     /// Obtiene la lista completa de activos físicos registrados en el sistema.
-    /// </summary>
+    
     /// <returns>Lista de entidades <see cref="ActivoFisico"/>.</returns>
     public List<ActivoFisico> ObtenerTodo()
     {
@@ -41,13 +41,13 @@ public class ActivoFisicoServicios
         }
         catch (Exception ex)
         {
-            throw new ReglaNegocioExcepcion("Error al obtener el listado de activos físicos.", ex);
+            throw new ReglaNegocioExcepcion(ExcepcionHelper.FormatearError("Error al obtener el listado de activos físicos.", ex), ex);
         }
     }
 
-    /// <summary>
+    
     /// Obtiene un activo físico por su identificador primario.
-    /// </summary>
+    
     /// <param name="id">Identificador único del activo físico.</param>
     /// <returns>Entidad <see cref="ActivoFisico"/> encontrada.</returns>
     /// <exception cref="ValidacionNegocioExcepcion">Si el identificador no es positivo.</exception>
@@ -77,9 +77,9 @@ public class ActivoFisicoServicios
         }
     }
 
-    /// <summary>
+    
     /// Obtiene el DTO de un activo físico a partir de su código de etiqueta QR o su número de serie.
-    /// </summary>
+    
     /// <param name="activoFisico">Código QR o número de serie a buscar.</param>
     /// <returns>Objeto <see cref="ActivoFisicoDTO"/> con información detallada.</returns>
     /// <exception cref="ValidacionNegocioExcepcion">Si el criterio de búsqueda está vacío.</exception>
@@ -135,9 +135,9 @@ public class ActivoFisicoServicios
         }
     }
 
-    /// <summary>
+    
     /// Valida que el activo físico exista, tenga estado válido y se encuentre disponible para operaciones.
-    /// </summary>
+    
     /// <param name="id">Identificador del activo físico.</param>
     /// <exception cref="ReglaNegocioExcepcion">Si el activo no se encuentra disponible.</exception>
     public void ValidarEstadoActivoFisico(int id)
@@ -152,9 +152,9 @@ public class ActivoFisicoServicios
         }
     }
 
-    /// <summary>
+    
     /// Obtiene la cantidad total de activos físicos registrados.
-    /// </summary>
+    
     /// <returns>Total de activos físicos.</returns>
     public int Contar()
     {
@@ -170,9 +170,9 @@ public class ActivoFisicoServicios
         }
     }
 
-    /// <summary>
+    
     /// Obtiene la cantidad de activos físicos asociados a un estado particular.
-    /// </summary>
+    
     /// <param name="idEstado">Identificador del estado.</param>
     /// <returns>Cantidad de activos físicos en el estado indicado.</returns>
     public int ContarPorEstado(int idEstado)
@@ -189,9 +189,9 @@ public class ActivoFisicoServicios
         }
     }
 
-    /// <summary>
+    
     /// Obtiene la lista proyectada en DTO de todos los activos físicos que no se encuentren dados de baja.
-    /// </summary>
+    
     /// <returns>Lista de <see cref="ActivoFisicoDTO"/>.</returns>
     public List<ActivoFisicoDTO> Listar()
     {
@@ -233,9 +233,9 @@ public class ActivoFisicoServicios
         }
     }
 
-    /// <summary>
+    
     /// Lista los activos físicos disponibles correspondientes a una subcategoría específica.
-    /// </summary>
+    
     /// <param name="idSubCategoria">Identificador de la subcategoría.</param>
     /// <returns>Lista de <see cref="ActivoFisicoDTO"/> disponibles.</returns>
     public List<ActivoFisicoDTO> ListarDisponiblesPorSubCategoria(int idSubCategoria)
@@ -276,9 +276,9 @@ public class ActivoFisicoServicios
         }
     }
 
-    /// <summary>
+    
     /// Filtra los activos físicos según múltiples criterios opcionales (búsqueda dinámica).
-    /// </summary>
+    
     public List<ActivoFisicoDTO> FiltrarActivosFisicos(
         int? activoId = null,
         int? marcaId = null,
@@ -361,9 +361,9 @@ public class ActivoFisicoServicios
         }
     }
 
-    /// <summary>
+    
     /// Actualiza un activo físico en la base de datos.
-    /// </summary>
+    
     /// <param name="activo">Entidad <see cref="ActivoFisico"/> con los datos modificados.</param>
     public void Actualizar(ActivoFisico activo)
     {
@@ -381,13 +381,13 @@ public class ActivoFisicoServicios
         }
         catch (Exception ex)
         {
-            throw new ReglaNegocioExcepcion($"Error al actualizar el activo físico con ID {activo.Id}.", ex);
+            throw new ReglaNegocioExcepcion(ExcepcionHelper.FormatearError($"Error al actualizar el activo físico con ID {activo.Id}.", ex), ex);
         }
     }
 
-    /// <summary>
+    
     /// Asigna un activo físico a una nueva ubicación y/o encargado ejecutando una transacción explícita en base de datos.
-    /// </summary>
+    
     /// <param name="activoFisicoId">Identificador del activo físico.</param>
     /// <param name="nuevaUbicacionId">Identificador de la ubicación de destino.</param>
     /// <param name="nuevoEncargadoId">Identificador del personal encargado (opcional o 0).</param>

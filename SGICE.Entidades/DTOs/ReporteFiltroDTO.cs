@@ -2,9 +2,9 @@ using SGICE.Entidades.Enums;
 
 namespace SGICE.Entidades.DTOs;
 
-/// <summary>
+
 /// DTO para transferencia de filtros de consulta de reportes.
-/// </summary>
+
 public class ReporteFiltroDTO
 {
     public DateTime? FechaDesde { get; set; }

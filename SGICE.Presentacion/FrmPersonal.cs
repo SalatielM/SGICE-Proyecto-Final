@@ -234,4 +234,9 @@ public partial class FrmPersonal : Form
     {
         CargarDatos(txtBuscar.Text);
     }
+
+    private void txtCedula_TextChanged(object sender, EventArgs e)
+    {
+
+    }
 }

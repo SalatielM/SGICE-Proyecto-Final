@@ -1,8 +1,8 @@
 namespace SGICE.Entidades.Enums;
 
-/// <summary>
+
 /// Tipo de documento de referencia en entradas de activos.
-/// </summary>
+
 public enum TipoDocReferencia
 {
     Factura = 1,

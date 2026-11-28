@@ -7,9 +7,9 @@ using SGICE.Negocio.Validaciones;
 
 namespace SGICE.Negocio.Seguridad;
 
-/// <summary>
+
 /// Provee servicios de consulta y validación de roles en el sistema.
-/// </summary>
+
 public class RolServicios
 {
     public IEnumerable<Rol> ObtenerTodos()

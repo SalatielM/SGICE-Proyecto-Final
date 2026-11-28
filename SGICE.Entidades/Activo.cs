@@ -2,9 +2,9 @@ using System.ComponentModel.DataAnnotations.Schema;
 
 namespace SGICE.Entidades;
 
-/// <summary>
+
 /// Modelo de catálogo maestro de un tipo o modelo de activo inmobiliario.
-/// </summary>
+
 public class Activo : EntidadBase
 {
     [NotMapped]

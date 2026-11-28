@@ -3,9 +3,9 @@ using SGICE.Entidades;
 
 namespace SGICE.Datos.Repositorios;
 
-/// <summary>
+
 /// Interfaz para el repositorio genérico con operaciones CRUD y consultas parametrizadas.
-/// </summary>
+
 /// <typeparam name="T">Entidad del dominio derivada de EntidadBase</typeparam>
 public interface IRepositorioGenerico<T> where T : EntidadBase
 {

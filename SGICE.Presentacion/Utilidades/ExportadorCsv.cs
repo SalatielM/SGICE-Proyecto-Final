@@ -3,9 +3,9 @@ using System.Text;
 
 namespace SGICE.Presentacion.Utilidades;
 
-/// <summary>
+
 /// Provee métodos utilitarios para exportar datos tabulares a archivos CSV compatibles con Excel.
-/// </summary>
+
 public static class ExportadorCsv
 {
     public static void ExportarDataGridViewACsv(DataGridView dgv, string rutaArchivo)

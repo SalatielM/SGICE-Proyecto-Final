@@ -11,9 +11,9 @@ using SGICE.Negocio.Validaciones;
 
 namespace SGICE.Negocio.Catalogos;
 
-/// <summary>
+
 /// Gestiona el catálogo de tipos y modelos de activos del centro educativo.
-/// </summary>
+
 public class ActivoServicios
 {
     private readonly AuditoriaServicios _auditoria = new();
@@ -189,9 +189,12 @@ public class ActivoServicios
 
         string limpio = criterio.Trim().ToLower();
         return Listar().Where(a =>
-            a.Nombre.ToLower().Contains(limpio) ||
-            a.Categoria.ToLower().Contains(limpio) ||
-            a.SubCategoria.ToLower().Contains(limpio) ||
-            a.Marca.ToLower().Contains(limpio));
+            a.IdActivo.ToString().Contains(limpio) ||
+            (a.Nombre?.ToLower().Contains(limpio) ?? false) ||
+            (a.Categoria?.ToLower().Contains(limpio) ?? false) ||
+            (a.SubCategoria?.ToLower().Contains(limpio) ?? false) ||
+            (a.Marca?.ToLower().Contains(limpio) ?? false) ||
+            (a.Proveedor?.ToLower().Contains(limpio) ?? false) ||
+            (a.PersonalEncargado?.ToLower().Contains(limpio) ?? false));
     }
 }

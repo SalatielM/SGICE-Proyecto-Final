@@ -18,6 +18,8 @@ public partial class FrmActivos : Form
     public FrmActivos()
     {
         InitializeComponent();
+        Activated += (_, _) => CargarCombos();
+        VisibleChanged += (_, _) => { if (Visible) CargarCombos(); };
     }
 
     private void FrmActivos_Load(object? sender, EventArgs e)
@@ -30,29 +32,38 @@ public partial class FrmActivos : Form
     {
         try
         {
+            object? subCatSel = cmbSubCategoria.SelectedValue;
+            object? marcaSel = cmbMarca.SelectedValue;
+            object? provSel = cmbProveedor.SelectedValue;
+            object? persSel = cmbPersonal.SelectedValue;
+
             var subCats = _subCatServicio.ObtenerTodos().ToList();
             cmbSubCategoria.DataSource = subCats;
             cmbSubCategoria.DisplayMember = "Nombre";
             cmbSubCategoria.ValueMember = "Id";
+            if (subCatSel is int sId && subCats.Any(x => x.Id == sId)) cmbSubCategoria.SelectedValue = sId;
 
             var marcas = _marcaServicio.ObtenerTodo().ToList();
             cmbMarca.DataSource = marcas;
             cmbMarca.DisplayMember = "Nombre";
             cmbMarca.ValueMember = "Id";
+            if (marcaSel is int mId && marcas.Any(x => x.Id == mId)) cmbMarca.SelectedValue = mId;
 
             var proveedores = _proveedorServicio.ObtenerTodos().ToList();
             cmbProveedor.DataSource = proveedores;
             cmbProveedor.DisplayMember = "Nombre";
             cmbProveedor.ValueMember = "Id";
+            if (provSel is int pId && proveedores.Any(x => x.Id == pId)) cmbProveedor.SelectedValue = pId;
 
             var personal = _personalServicio.ObtenerTodos().ToList();
             cmbPersonal.DataSource = personal;
             cmbPersonal.DisplayMember = "Nombre";
             cmbPersonal.ValueMember = "Id";
+            if (persSel is int peId && personal.Any(x => x.Id == peId)) cmbPersonal.SelectedValue = peId;
         }
         catch (Exception ex)
         {
-            MessageBox.Show($"Error al cargar catálogos auxiliares: {ex.Message}", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            MessageBox.Show($"Error al cargar catálogos auxiliares: {ExcepcionHelper.ObtenerMensajeDetallado(ex)}", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
         }
     }
 
@@ -95,7 +106,7 @@ public partial class FrmActivos : Form
         }
         catch (Exception ex)
         {
-            MessageBox.Show($"Error al cargar activos: {ex.Message}", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            MessageBox.Show($"Error al cargar activos: {ExcepcionHelper.ObtenerMensajeDetallado(ex)}", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
         }
     }
 
@@ -218,11 +229,11 @@ public partial class FrmActivos : Form
         }
         catch (NegocioExcepcion ex)
         {
-            MessageBox.Show(ex.Message, "Validación de Negocio", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            MessageBox.Show(ExcepcionHelper.ObtenerMensajeDetallado(ex), "Validación de Negocio", MessageBoxButtons.OK, MessageBoxIcon.Warning);
         }
         catch (Exception ex)
         {
-            MessageBox.Show($"Error al guardar activo: {ex.Message}", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            MessageBox.Show($"Error al guardar activo: {ExcepcionHelper.ObtenerMensajeDetallado(ex)}", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
         }
     }
 

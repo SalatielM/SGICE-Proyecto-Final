@@ -2,9 +2,9 @@ using System.ComponentModel.DataAnnotations.Schema;
 
 namespace SGICE.Entidades;
 
-/// <summary>
+
 /// Unidad física individual de un activo inventariado, identificado unívocamente mediante código QR.
-/// </summary>
+
 public class ActivoFisico : EntidadBase
 {
     [NotMapped]

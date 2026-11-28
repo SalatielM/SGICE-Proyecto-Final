@@ -2,9 +2,9 @@ using System.ComponentModel.DataAnnotations.Schema;
 
 namespace SGICE.Entidades;
 
-/// <summary>
+
 /// Registro de copias de seguridad de la base de datos realizadas en el sistema.
-/// </summary>
+
 public class Backup : EntidadBase
 {
     [NotMapped]

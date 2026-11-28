@@ -2,9 +2,9 @@ using System.ComponentModel.DataAnnotations.Schema;
 
 namespace SGICE.Entidades;
 
-/// <summary>
+
 /// Categoría principal de clasificación de bienes y activos.
-/// </summary>
+
 public class Categoria : EntidadBase
 {
     [NotMapped]

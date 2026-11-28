@@ -10,9 +10,9 @@ using SGICE.Negocio.Validaciones;
 
 namespace SGICE.Negocio.Seguridad;
 
-/// <summary>
+
 /// Gestiona las operaciones de negocio del personal escolar (docente, técnico y administrativo).
-/// </summary>
+
 public class PersonalServicios
 {
     private readonly AuditoriaServicios _auditoria = new();

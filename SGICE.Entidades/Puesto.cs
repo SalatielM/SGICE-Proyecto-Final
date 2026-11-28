@@ -2,9 +2,9 @@ using System.ComponentModel.DataAnnotations.Schema;
 
 namespace SGICE.Entidades;
 
-/// <summary>
+
 /// Cargo o puesto ocupacional del personal educativo o administrativo.
-/// </summary>
+
 public class Puesto : EntidadBase
 {
     [NotMapped]

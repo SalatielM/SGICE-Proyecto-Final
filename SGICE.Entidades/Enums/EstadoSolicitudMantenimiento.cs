@@ -1,8 +1,8 @@
 namespace SGICE.Entidades.Enums;
 
-/// <summary>
+
 /// Estados de una solicitud de mantenimiento.
-/// </summary>
+
 public enum EstadoSolicitudMantenimiento
 {
     Pendiente = 25,

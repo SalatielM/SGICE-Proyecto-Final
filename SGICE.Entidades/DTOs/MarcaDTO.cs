@@ -1,8 +1,8 @@
 namespace SGICE.Entidades.DTOs;
 
-/// <summary>
+
 /// DTO para marcas de activos.
-/// </summary>
+
 public class MarcaDTO
 {
     public int IdMarca { get; set; }

@@ -1,8 +1,8 @@
 namespace SGICE.Entidades.Enums;
 
-/// <summary>
+
 /// Tipos de reporte generables por el sistema.
-/// </summary>
+
 public enum TipoReporte
 {
     ActivosFisicos = 1,

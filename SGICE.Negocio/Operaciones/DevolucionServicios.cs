@@ -10,21 +10,21 @@ using SGICE.Negocio.Validaciones;
 
 namespace SGICE.Negocio.Operaciones;
 
-/// <summary>
+
 /// Provee la lógica de negocio y registro transaccional para la devolución de activos físicos previamente prestados.
-/// </summary>
+
 public class DevolucionServicios
 {
-    /// <summary>
+    
     /// Inicializa una nueva instancia de la clase <see cref="DevolucionServicios"/>.
-    /// </summary>
+    
     public DevolucionServicios()
     {
     }
 
-    /// <summary>
+    
     /// Obtiene una devolución por su identificador primario.
-    /// </summary>
+    
     public Devolucion ObtenerPorId(int idDevolucion)
     {
         Validador.ValidarIdPositivo(idDevolucion, nameof(idDevolucion));
@@ -39,9 +39,9 @@ public class DevolucionServicios
         return devolucion;
     }
 
-    /// <summary>
+    
     /// Obtiene el listado de devoluciones procesadas con sus solicitantes y fechas.
-    /// </summary>
+    
     public List<DetalleDevolucionDTO> Listar()
     {
         using var ctx = new AppDbContext();
@@ -51,7 +51,7 @@ public class DevolucionServicios
             .Select(d => new DetalleDevolucionDTO
             {
                 DevolucionId = d.Id,
-                PrestamoId = d.Prestamo != null ? d.Prestamo.PersonalSolicitanteId : 0,
+                PrestamoId = d.PrestamoId,
                 Solicitante = d.Prestamo != null && d.Prestamo.PersonalSolicitante != null ? $"{d.Prestamo.PersonalSolicitante.Nombre} {d.Prestamo.PersonalSolicitante.Apellido}" : string.Empty,
                 CodPersonal = d.Prestamo != null && d.Prestamo.PersonalSolicitante != null ? d.Prestamo.PersonalSolicitante.CodPersonal : string.Empty,
                 FechaPrestamo = d.Prestamo != null ? d.Prestamo.FechaPrestamo : DateTime.MinValue,
@@ -59,9 +59,9 @@ public class DevolucionServicios
             }).ToList();
     }
 
-    /// <summary>
+    
     /// Obtiene la lista de activos de un préstamo que aún no han sido devueltos.
-    /// </summary>
+    
     public List<DetalleDevolucionDTO> ObtenerDetallePrestamo(int idPrestamo)
     {
         Validador.ValidarIdPositivo(idPrestamo, nameof(idPrestamo));
@@ -100,9 +100,9 @@ public class DevolucionServicios
             }).ToList();
     }
 
-    /// <summary>
+    
     /// Valida los datos principales de la devolución.
-    /// </summary>
+    
     private void Validar(Devolucion devolucion, List<DetalleDevolucionDTO> detalle)
     {
         if (devolucion == null)
@@ -119,14 +119,31 @@ public class DevolucionServicios
         {
             throw new ReglaNegocioExcepcion("La fecha de devolución no puede ser posterior a la fecha actual.");
         }
+
+        Validador.ValidarLongitudMaxima(devolucion.ObervacioneGeneral, 300, "Observación General");
+
+        var idsUnicos = new HashSet<int>();
+        foreach (var item in detalle)
+        {
+            Validador.ValidarIdPositivo(item.ActivoFisicoId, nameof(item.ActivoFisicoId));
+            if (!idsUnicos.Add(item.ActivoFisicoId))
+            {
+                throw new ReglaNegocioExcepcion($"El activo físico con ID {item.ActivoFisicoId} está duplicado en la devolución.");
+            }
+            Validador.ValidarLongitudMaxima(item.Obervacion, 300, "Observación");
+        }
     }
 
-    /// <summary>
+    
     /// Actualiza el estado del activo físico devuelto en base al estado de recepción indicado.
-    /// </summary>
-    private void ActualizarEstadoActivo(ActivoFisicoServicios activoFisicoServicios, DetalleDevolucionDTO item)
+    
+    private void ActualizarEstadoActivo(RepositorioGenerico<ActivoFisico> repoActivoFisico, DetalleDevolucionDTO item)
     {
-        var activo = activoFisicoServicios.ObtenerPorId(item.ActivoFisicoId);
+        var activo = repoActivoFisico.ObtenerPorId(item.ActivoFisicoId);
+        if (activo == null)
+        {
+            throw new EntidadNoEncontradaNegocioExcepcion(nameof(ActivoFisico), item.ActivoFisicoId);
+        }
 
         activo.EstadoId = item.EstadoDevolucionId switch
         {
@@ -138,12 +155,12 @@ public class DevolucionServicios
             _ => (int)EstadoActivoFisico.Disponible
         };
 
-        activoFisicoServicios.Actualizar(activo);
+        repoActivoFisico.Actualizar(activo);
     }
 
-    /// <summary>
+    
     /// Actualiza el estado maestro del préstamo a Devuelto o DevueltoParcial según corresponda.
-    /// </summary>
+    
     private void ActualizarEstadoPrestamo(AppDbContext ctx, int prestamoId)
     {
         int totalPrestados = ctx.DetallePrestamo.Count(dp => dp.PrestamoId == prestamoId);
@@ -166,27 +183,33 @@ public class DevolucionServicios
         }
     }
 
-    /// <summary>
+    
     /// Registra formalmente una devolución, actualizando el estado de los activos, el estado del préstamo y la auditoría bajo una transacción explícita.
-    /// </summary>
+    
     public void RegistrarDevolucion(Devolucion devolucion, List<DetalleDevolucionDTO> detalle)
     {
         Validar(devolucion, detalle);
+
+        var estadoServicios = new SGICE.Negocio.Utilidades.EstadoServicios();
+        foreach (var item in detalle)
+        {
+            estadoServicios.ValidarEstado(item.EstadoDevolucionId, TipoEstadoEnum.DetalleDevolucion);
+        }
 
         using var ctx = new AppDbContext();
         ValidarPrestamo(ctx, devolucion.PrestamoId);
 
         devolucion.UsuarioRegistroId = SesionActual.Usuario?.Id ?? 1;
+        devolucion.FechaRegistro = devolucion.FechaDevolucion;
 
         using var transaccion = ctx.Database.BeginTransaction();
         try
         {
             var repo = new RepositorioGenerico<Devolucion>(ctx);
             var detalleRepo = new RepositorioGenerico<DetalleDevolucion>(ctx);
-            var activoFisicoServicios = new ActivoFisicoServicios();
+            var repoActivoFisico = new RepositorioGenerico<ActivoFisico>(ctx);
 
             repo.Agregar(devolucion);
-            ctx.SaveChanges();
 
             foreach (var item in detalle)
             {
@@ -201,16 +224,15 @@ public class DevolucionServicios
                 };
 
                 detalleRepo.Agregar(nuevoDetalle);
-                ActualizarEstadoActivo(activoFisicoServicios, item);
+                ActualizarEstadoActivo(repoActivoFisico, item);
             }
 
             ActualizarEstadoPrestamo(ctx, devolucion.PrestamoId);
-            ctx.SaveChanges();
 
             string valoresNuevos = $"FechaDevolucion: {devolucion.FechaDevolucion}, PrestamoId: {devolucion.PrestamoId}, Obs: {devolucion.ObervacioneGeneral}";
 
             var auditoriaServicios = new AuditoriaServicios();
-            auditoriaServicios.Registrar("Devolucion", devolucion.Id, TipoAccionAuditoria.Crear, string.Empty, valoresNuevos);
+            auditoriaServicios.Registrar(ctx, "Devolucion", devolucion.Id, TipoAccionAuditoria.Crear, string.Empty, valoresNuevos);
 
             transaccion.Commit();
         }
@@ -222,21 +244,21 @@ public class DevolucionServicios
         catch (Exception ex)
         {
             transaccion.Rollback();
-            throw new ReglaNegocioExcepcion("Error al registrar la devolución de activos.", ex);
+            throw new ReglaNegocioExcepcion(ExcepcionHelper.FormatearError("Error al registrar la devolución de activos.", ex), ex);
         }
     }
 
-    /// <summary>
+    
     /// Determina si un activo físico ya fue incorporado a la lista en memoria de devolución.
-    /// </summary>
+    
     public bool ExisteActivoEnDetalle(List<DetalleDevolucionDTO> detalle, int activoFisicoId)
     {
         return detalle.Any(x => x.ActivoFisicoId == activoFisicoId);
     }
 
-    /// <summary>
+    
     /// Agrega un nuevo ítem a la devolución en memoria.
-    /// </summary>
+    
     public void AgregarDetalle(List<DetalleDevolucionDTO> detalle, DetalleDevolucionDTO nuevo)
     {
         if (nuevo == null)
@@ -250,9 +272,9 @@ public class DevolucionServicios
         detalle.Add(nuevo);
     }
 
-    /// <summary>
+    
     /// Remueve un ítem de la devolución en memoria.
-    /// </summary>
+    
     public void EliminarDetalle(List<DetalleDevolucionDTO> detalle, int activoFisicoId)
     {
         var item = detalle.FirstOrDefault(x => x.ActivoFisicoId == activoFisicoId);
@@ -263,9 +285,9 @@ public class DevolucionServicios
         detalle.Remove(item);
     }
 
-    /// <summary>
+    
     /// Obtiene la cantidad de activos pendientes por devolver de un préstamo.
-    /// </summary>
+    
     public int ObtenerCantidadPendiente(int prestamoId)
     {
         using var ctx = new AppDbContext();
@@ -274,9 +296,9 @@ public class DevolucionServicios
         return totalPrestados - totalDevueltos;
     }
 
-    /// <summary>
+    
     /// Valida que el préstamo se encuentre en un estado que admita devoluciones.
-    /// </summary>
+    
     private void ValidarPrestamo(AppDbContext ctx, int prestamoId)
     {
         var prestamoServicios = new PrestamoServicios();
@@ -287,15 +309,24 @@ public class DevolucionServicios
         }
     }
 
-    /// <summary>
-    /// Valida que el activo pertenezca efectivamente a la orden de préstamo seleccionada.
-    /// </summary>
+    
+    /// Valida que el activo pertenezca efectivamente a la orden de préstamo seleccionada y no haya sido devuelto previamente.
+    
     private void ValidarActivoPerteneceAlPrestamo(AppDbContext ctx, int prestamoId, int activoFisicoId)
     {
         bool existe = ctx.DetallePrestamo.Any(dp => dp.PrestamoId == prestamoId && dp.ActivoFisicoId == activoFisicoId);
         if (!existe)
         {
             throw new ReglaNegocioExcepcion($"El activo con ID {activoFisicoId} no pertenece al préstamo seleccionado.");
+        }
+
+        bool yaDevuelto = ctx.DetalleDevolucion.Any(dd =>
+            dd.Devolucion != null &&
+            dd.Devolucion.PrestamoId == prestamoId &&
+            dd.ActivoFisicoId == activoFisicoId);
+        if (yaDevuelto)
+        {
+            throw new ReglaNegocioExcepcion($"El activo con ID {activoFisicoId} ya fue devuelto anteriormente en este préstamo.");
         }
     }
 }

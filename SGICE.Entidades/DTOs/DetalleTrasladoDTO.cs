@@ -1,8 +1,8 @@
 namespace SGICE.Entidades.DTOs;
 
-/// <summary>
+
 /// DTO para el detalle de un activo trasladado entre ubicaciones.
-/// </summary>
+
 public class DetalleTrasladoDTO
 {
     public int IdDetalleMovimiento { get; set; }

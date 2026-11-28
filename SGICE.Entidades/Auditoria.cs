@@ -3,9 +3,9 @@ using SGICE.Entidades.Enums;
 
 namespace SGICE.Entidades;
 
-/// <summary>
+
 /// Registro histórico de auditoría de transacciones y cambios sobre la información.
-/// </summary>
+
 public class Auditoria : EntidadBase
 {
     [NotMapped]

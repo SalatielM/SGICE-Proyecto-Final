@@ -2,9 +2,9 @@ using System.ComponentModel.DataAnnotations.Schema;
 
 namespace SGICE.Entidades;
 
-/// <summary>
+
 /// Usuario con credenciales de acceso al sistema SGICE.
-/// </summary>
+
 public class Usuario : EntidadBase
 {
     [NotMapped]

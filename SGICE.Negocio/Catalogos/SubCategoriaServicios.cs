@@ -11,9 +11,9 @@ using SGICE.Negocio.Validaciones;
 
 namespace SGICE.Negocio.Catalogos;
 
-/// <summary>
+
 /// Gestiona las subcategorías de activos y su vida útil estimada.
-/// </summary>
+
 public class SubCategoriaServicios
 {
     private readonly AuditoriaServicios _auditoria = new();

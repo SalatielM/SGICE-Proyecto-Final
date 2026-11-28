@@ -1,8 +1,8 @@
 namespace SGICE.Entidades.DTOs;
 
-/// <summary>
+
 /// DTO para préstamos de activos.
-/// </summary>
+
 public class PrestamoDTO
 {
     public int IdPrestamo { get; set; }

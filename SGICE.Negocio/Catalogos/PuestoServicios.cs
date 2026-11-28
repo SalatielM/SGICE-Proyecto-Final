@@ -11,9 +11,9 @@ using SGICE.Negocio.Validaciones;
 
 namespace SGICE.Negocio.Catalogos;
 
-/// <summary>
+
 /// Provee servicios de administración para los puestos ocupacionales del personal.
-/// </summary>
+
 public class PuestoServicios
 {
     private readonly AuditoriaServicios _auditoria = new();

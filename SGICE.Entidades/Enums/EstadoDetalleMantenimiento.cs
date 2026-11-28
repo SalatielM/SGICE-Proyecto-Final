@@ -1,8 +1,8 @@
 namespace SGICE.Entidades.Enums;
 
-/// <summary>
+
 /// Estados del detalle de una orden de mantenimiento.
-/// </summary>
+
 public enum EstadoDetalleMantenimiento
 {
     EnProceso = 15,

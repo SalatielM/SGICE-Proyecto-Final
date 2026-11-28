@@ -1,8 +1,8 @@
 namespace SGICE.Entidades.Enums;
 
-/// <summary>
+
 /// Motivos para la salida o descargo de activos.
-/// </summary>
+
 public enum MotivoSalida
 {
     DanioIrreparable = 1,

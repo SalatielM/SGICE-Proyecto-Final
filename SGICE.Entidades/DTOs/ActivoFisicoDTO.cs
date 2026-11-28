@@ -1,8 +1,8 @@
 namespace SGICE.Entidades.DTOs;
 
-/// <summary>
+
 /// DTO para visualización de activos físicos individuales con etiqueta QR.
-/// </summary>
+
 public class ActivoFisicoDTO
 {
     public int IdActivoFisico { get; set; }

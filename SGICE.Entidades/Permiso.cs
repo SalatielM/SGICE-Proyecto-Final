@@ -2,9 +2,9 @@ using System.ComponentModel.DataAnnotations.Schema;
 
 namespace SGICE.Entidades;
 
-/// <summary>
+
 /// Permiso granular que autoriza funciones o accesos en el sistema.
-/// </summary>
+
 public class Permiso : EntidadBase
 {
     [NotMapped]
